@@ -1,6 +1,6 @@
 # Abhängige anheben
 
-Neue Fassungen der Rosenweg-Bausteine kommen automatisch als PR in jedes Repo, das sie nutzt. Die Fassungen bleiben fest eingetragen; gemergt wird von Hand, wenn die CI grün ist.
+Neue Fassungen der Rosenweg-Bausteine kommen automatisch als PR in jedes Repo, das sie nutzt. Die Fassungen bleiben fest eingetragen; gemergt wird automatisch, sobald die CI grün ist („Auto-Merge nach grüner CI“, siehe unten); PRs von Hand bleiben Handarbeit.
 
 | Quelle | Auslöser | Was angehoben wird |
 |---|---|---|
@@ -13,6 +13,7 @@ Beide rufen `.github/workflows/abhaengige.yml` (wiederverwendbar) mit dem Skript
 - **Je Repo ein PR** „cloud 0.13.5, updater 0.1.5“ bzw. „rosenweg_basis v0.5.3“ auf dem Zweig `abhaengig/…`, mit neuer Patch-Version der App (`gradle.properties` VERSION_NAME/VERSION_CODE, sonst `app/build.gradle[.kts]`, sonst `pubspec.yaml` `x.y.z+n`), damit ein Release entsteht. Im Quell-Repo selbst keine Versionsnummer.
 - **Kein Doppel:** Hat ein offener PR (auch von Hand) die neue Fassung schon, wird nur dessen Zweig nachgeführt (z.B. `pubspec.lock` auf den Tag-Commit), kein zweiter PR. Angehoben wird nur, was älter ist.
 - **Workflows** der Ziel-Repos werden nie geändert.
+- **Auto-Merge nach grüner CI:** Nach dem Öffnen oder Nachführen eines PRs auf `abhaengig/…` schaltet das Skript `gh pr merge --auto --merge` ein; GitHub mergt, sobald der Pflicht-Check grün ist. Voraussetzungen je Repo, in dieser Reihenfolge: (1) Repository-Ruleset „CI vor Merge“ auf dem Standardzweig, das nur den grünen Gate-Check verlangt (Fossify/Kotlin: `ci-gate`; Flutter: Gate-Job von `app.yml`), Bypass für Org-Admins und Bots, die direkt auf main schreiben; (2) „Allow auto-merge“ in den Repo-Einstellungen. Verlangt der Standardzweig keinen Pflicht-Check, schaltet das Skript Auto-Merge **nicht** ein (es würde sofort mergen) und gibt eine Warnung aus. PRs von Hand (anderer Zweigname) werden nie angefasst. Ein Fehler beim Einschalten bricht den Lauf nicht ab, sondern gibt eine Warnung. Zurücknehmen: Ruleset löschen und/oder „Allow auto-merge“ ausschalten; an einem einzelnen PR `gh pr merge --disable-auto`.
 
 Von Hand (auch zum Ausprobieren):
 

@@ -24,7 +24,12 @@ die App-Vorlage von rosenweg-basis) und nicht, wenn der Zweig sie schon hochgeza
 Gibt es schon einen offenen PR, dessen Zweig die neue Fassung enthaelt (auch einen von Hand),
 wird kein zweiter geoeffnet: der Zweig wird nur nachgefuehrt (z.B. pubspec.lock auf den Tag).
 
-Braucht: git, gh (GH_TOKEN mit contents/pull-requests: write auf die Repos), Python 3.9+.
+Auto-Merge: Bei PRs auf eigenen Zweigen (abhaengig/...) wird "gh pr merge --auto --merge"
+gesetzt, aber nur, wenn der Standardzweig einen Pflicht-Check verlangt (Ruleset "CI vor Merge").
+PRs von Hand bleiben unberuehrt; ein Fehler dabei ist eine Warnung.
+
+Braucht: git, gh (GH_TOKEN mit contents/pull-requests: write auf die Repos; fuer Auto-Merge
+in den Repo-Einstellungen "Allow auto-merge"), Python 3.9+.
 Optionen: --org Rosenweg, --quelle <repo> (nur Vorlagen, keine Versionsnummer), --nur a,b,
 --ohne a,b, --trocken (nur anzeigen).
 """
@@ -220,6 +225,26 @@ def dateien_mit(org, repo, zweig, muster, nadel):
 
 # ─── Je Repo ────────────────────────────────────────────────────────────────
 
+def auto_merge(org, repo, zweig, pr_zweig, pr_url):
+    """Auto-Merge einschalten: der PR mergt, sobald die Pflicht-Checks gruen sind.
+
+    Nur fuer eigene Zweige (abhaengig/...), nie fuer PRs von Hand, und nur, wenn der
+    Standardzweig einen Pflicht-Check verlangt (Ruleset "CI vor Merge") - sonst wuerde
+    Auto-Merge sofort mergen. Ein Fehler hier ist eine Warnung, kein Abbruch."""
+    if not pr_zweig.startswith("abhaengig/"):
+        return
+    try:
+        regeln = gh_json("api", f"repos/{org}/{repo}/rules/branches/{zweig}") or []
+        if not any(r.get("type") == "required_status_checks" for r in regeln):
+            print(f"::warning::{repo}: Auto-Merge nicht eingeschaltet - {zweig} verlangt keinen "
+                  f"Pflicht-Check (Ruleset \"CI vor Merge\" fehlt); {pr_url} bitte von Hand mergen")
+            return
+        lauf("gh", "pr", "merge", "--auto", "--merge", pr_url, "-R", f"{org}/{repo}")
+        print(f"{repo}: Auto-Merge eingeschaltet ({pr_url})")
+    except Exception as e:
+        print(f"::warning::{repo}: Auto-Merge nicht eingeschaltet: {e}")
+
+
 def bearbeiten(org, repo, zweig, pfade, art, args, kurz, titel, quelle, trocken):
     tmp = tempfile.mkdtemp(prefix=f"abh-{repo}-")
     try:
@@ -310,6 +335,7 @@ def bearbeiten(org, repo, zweig, pfade, art, args, kurz, titel, quelle, trocken)
         lauf("git", "push", "--quiet", "origin", f"HEAD:{zweig_arbeit}", cwd=ordner)
         if vorhanden:
             print(f"{repo}: Zweig {zweig_arbeit} nachgefuehrt ({vorhanden['url']})")
+            auto_merge(org, repo, zweig, zweig_arbeit, vorhanden["url"])
             return
         zeilen = [f"- `{p}`: {m} **{a} → {n}**" for p, m, a, n in alles]
         if lock:
@@ -325,6 +351,7 @@ def bearbeiten(org, repo, zweig, pfade, art, args, kurz, titel, quelle, trocken)
         url = lauf("gh", "pr", "create", "-R", f"{org}/{repo}", "--base", zweig, "--head", zweig_arbeit,
                    "--title", titel, "--body", body).strip()
         print(f"{repo}: {url}")
+        auto_merge(org, repo, zweig, zweig_arbeit, url)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
