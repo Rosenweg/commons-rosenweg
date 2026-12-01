@@ -64,33 +64,40 @@ class AnmeldenActivity : Activity() {
                 anzeigen()
             }
         }
-        setContentView(ScrollView(this).apply {
-            addView(LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.TOP
-                setPadding(rand, rand, rand, rand)
-                addView(TextView(context).apply {
-                    // Kalender, Kontakte, Dokumente erklaeren selbst, was sie mit der Nextcloud tun
-                    text = intent?.getStringExtra(EXTRA_BESCHREIBUNG)
-                        ?: ("Dateien dieser App werden in deinen persönlichen Ordner der " +
-                            "Rosenweg-Nextcloud hochgeladen (${Hochladen.PERSOENLICH}). Auf dem " +
-                            "Telefon bleibt nur, was noch nicht oben ist.")
-                    setPadding(0, 0, 0, dp(24))
-                })
-                addView(anmeldung)
-                addView(verbindung)
-                addView(abgleich)
-                addView(warteschlange)
-                addView(verbinden)
-                addView(abmelden)
-                addView(nochmal)
-                // Rosenweg Updater (0.1.6): sofort pruefen, Ergebnis auf eigener Seite
-                addView(Button(context).apply {
-                    setText(ch.rosenweg4303.updater.R.string.rosenweg_nach_updates_suchen)
-                    setOnClickListener { ch.rosenweg4303.updater.RosenwegUpdater.jetztPruefen(this@AnmeldenActivity) }
-                })
+        // Edge-to-edge (targetSdk 36, das Opt-out wirkt nicht mehr): ohne Titelleiste des Systems,
+        // eigene Ueberschrift; der Rand haelt Status- und Navigationsleiste frei (Rand)
+        val inhalt = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.TOP
+            addView(TextView(context).apply {
+                text = "Rosenweg-Nextcloud"
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
+                setPadding(0, 0, 0, dp(16))
             })
-        })
+            addView(TextView(context).apply {
+                // Kalender, Kontakte, Dokumente erklaeren selbst, was sie mit der Nextcloud tun
+                text = intent?.getStringExtra(EXTRA_BESCHREIBUNG)
+                    ?: ("Dateien dieser App werden in deinen persönlichen Ordner der " +
+                        "Rosenweg-Nextcloud hochgeladen (${Hochladen.PERSOENLICH}). Auf dem " +
+                        "Telefon bleibt nur, was noch nicht oben ist.")
+                setPadding(0, 0, 0, dp(24))
+            })
+            addView(anmeldung)
+            addView(verbindung)
+            addView(abgleich)
+            addView(warteschlange)
+            addView(verbinden)
+            addView(abmelden)
+            addView(nochmal)
+            // Rosenweg Updater (0.1.6): sofort pruefen, Ergebnis auf eigener Seite
+            addView(Button(context).apply {
+                setText(ch.rosenweg4303.updater.R.string.rosenweg_nach_updates_suchen)
+                setOnClickListener { ch.rosenweg4303.updater.RosenwegUpdater.jetztPruefen(this@AnmeldenActivity) }
+            })
+        }
+        Rand.anwenden(inhalt, rand, rand, rand, rand)
+        setContentView(ScrollView(this).apply { addView(inhalt) })
+        Rand.leistenSymbole(this)
     }
 
     override fun onResume() {
