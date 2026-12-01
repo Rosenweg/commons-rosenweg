@@ -151,9 +151,9 @@ class RosenwegAnmeldeSchirm : Activity() {
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
-        window.statusBarColor = f.grund
-        window.navigationBarColor = f.grund
         setContentView(baue())
+        // Edge-to-edge (targetSdk 36): Grund unter den Leisten, helle Symbole; Farben nur noch < API 35
+        Rand.leistenSymbole(this, hell = true, grund = f.grund)
     }
 
     override fun onResume() {
@@ -492,9 +492,9 @@ class RosenwegAnmeldeSchirm : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             setBackgroundColor(f.grund)
-            setPadding(dp(24), dp(40), dp(24), dp(24))
-            fitsSystemWindows = true
         }
+        // Inhalt unter Statusleiste/Kamerausschnitt beginnen, ueber der Gestenleiste enden (Rand)
+        Rand.anwenden(l, links = dp(24), oben = dp(40), rechts = dp(24), unten = dp(24))
         kopf = text(15f, f.hell, false).apply { setPadding(0, dp(4), 0, dp(18)) }
         l.addView(kopf)
 

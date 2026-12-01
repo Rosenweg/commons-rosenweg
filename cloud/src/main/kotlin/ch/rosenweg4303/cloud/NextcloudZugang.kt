@@ -46,18 +46,38 @@ object NextcloudZugang {
      * aelteren Version angemeldet oder das App-Passwort wurde ungueltig: im Hintergrund holen,
      * hoechstens einmal pro Prozess. Fehler bleiben still ("Rosenweg-Nextcloud" in den Einstellungen
      * geht weiterhin von Hand).
+     *
+     * [fertig] (0.14.0, auf dem UI-Thread): null = Zugang da, sonst der Text fuer die Person. So
+     * laedt die App gleich nach (Galerie, Dateien) statt "nicht angemeldet" stehen zu lassen. Mit
+     * [fertig] wird auch ein zweites Mal geholt (z.B. Knopf "Nochmal versuchen").
      */
-    fun nachholenFallsNoetig(c: Context) {
+    @JvmStatic
+    @JvmOverloads
+    fun nachholenFallsNoetig(c: Context, fertig: ((String?) -> Unit)? = null) {
         val ctx = c.applicationContext
-        if (nachgeholt || RosenwegAnmeldung.geraetDa(ctx) || !RosenwegAnmeldung.angemeldet(ctx)) return
-        if (KontoSpeicher(ctx).laden() != null) return
+        val ui = android.os.Handler(android.os.Looper.getMainLooper())
+        if (RosenwegAnmeldung.geraetDa(ctx) || !RosenwegAnmeldung.angemeldet(ctx)) {
+            fertig?.let { f -> ui.post { f("Bitte zuerst anmelden") } }
+            return
+        }
+        if (KontoSpeicher(ctx).laden() != null) {
+            fertig?.let { f -> ui.post { f(null) } }
+            return
+        }
+        if (fertig == null && nachgeholt) return
         nachgeholt = true
         Thread {
-            try {
+            val fehler = try {
                 holenUndSpeichern(ctx)
+                null
+            } catch (e: Fehler) {
+                android.util.Log.w("NextcloudZugang", "nachholen: ${e.status}")
+                e.message ?: "Nextcloud-Zugang nicht möglich"
             } catch (e: Exception) {
                 android.util.Log.w("NextcloudZugang", "nachholen: ${e.javaClass.simpleName}")
+                "Keine Verbindung zum Rosenweg"
             }
+            fertig?.let { f -> ui.post { f(fehler) } }
         }.start()
     }
 
