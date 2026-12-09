@@ -12,7 +12,9 @@ import android.provider.Settings
 import android.util.Log
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.Worker
@@ -52,6 +54,7 @@ object RosenwegUpdater {
     /** Versionsstand an die Anlage (NOC), ohne Personendaten. */
     const val STAND = "https://pbx.rosenweg4303.ch/api/apps/stand"
     private const val ARBEIT = "rosenweg-updater"
+    private const val ARBEIT_SOFORT = "rosenweg-updater-sofort"
 
     /**
      * Reihenfolge der Zustaendigkeit: die erste installierte dieser Apps (mit Updater) prueft fuer
@@ -150,6 +153,52 @@ object RosenwegUpdater {
                 if (e.dauerhaft) Result.success() else Result.retry()
             } catch (e: Exception) {
                 Log.w(TAG, "Pruefung: ${e.javaClass.simpleName}")
+                Result.retry()
+            }
+        }
+    }
+
+    /**
+     * Push (0.1.9): der Server meldet eine neue Version im Katalog ([apps] = Paket -> versionCode,
+     * FCM-Thema "apps-katalog", Website api/lib/apps-katalog-melden.js). Ist eine installierte
+     * Rosenweg-App (gleiche Signatur) aelter, sofort pruefen und melden - auch wenn diese App nicht
+     * die zustaendige ist (sonst kaeme das Update erst mit dem taeglichen Lauf). Auf geteilten
+     * Telefonen nichts: dort installiert Rosenweg Geraet. Nicht im UI-Thread aufrufen.
+     */
+    @JvmStatic
+    fun katalogGemeldet(c: Context, apps: Map<String, Long>) {
+        if (geraetDa(c)) return
+        val aelter = veraltet(apps) { paket -> info(c, paket)?.takeIf { gleicheSignatur(c, paket) }?.let(::versionCode) }
+        if (aelter.isEmpty()) {
+            Log.i(TAG, "Katalog gemeldet: alles aktuell")
+            return
+        }
+        Log.i(TAG, "Katalog gemeldet: neuer als installiert: ${aelter.joinToString()}")
+        val req = OneTimeWorkRequestBuilder<Sofort>()
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .build()
+        WorkManager.getInstance(c.applicationContext).enqueueUniqueWork(ARBEIT_SOFORT, ExistingWorkPolicy.REPLACE, req)
+    }
+
+    /** Pakete aus [apps], deren installierte Version ([installiert], null = nicht da) aelter ist. */
+    internal fun veraltet(apps: Map<String, Long>, installiert: (String) -> Long?): List<String> =
+        apps.filter { (paket, neu) -> paket.startsWith("ch.rosenweg4303.") && (installiert(paket) ?: return@filter false) < neu }
+            .keys.sorted()
+
+    /** Pruefen und melden wie [Pruefung], aber ohne die Zustaendigkeit (Anlass: [katalogGemeldet]). */
+    class Sofort(ctx: Context, p: WorkerParameters) : Worker(ctx, p) {
+        override fun doWork(): Result {
+            val c = applicationContext
+            if (geraetDa(c)) return Result.success()
+            return try {
+                val l = verfuegbar(c)
+                if (l.isNotEmpty()) melden(c, l)
+                Result.success()
+            } catch (e: UpdaterFehler) {
+                Log.w(TAG, "Sofort: ${e.message}")
+                if (e.dauerhaft) Result.success() else Result.retry()
+            } catch (e: Exception) {
+                Log.w(TAG, "Sofort: ${e.javaClass.simpleName}")
                 Result.retry()
             }
         }
