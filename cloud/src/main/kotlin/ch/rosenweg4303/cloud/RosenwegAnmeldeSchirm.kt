@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.nfc.NfcAdapter
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -21,6 +22,8 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
 import ch.rosenweg4303.anmeldeschirm.AnmeldeFarben
 import ch.rosenweg4303.anmeldeschirm.AnmeldeOberflaeche as O
 import ch.rosenweg4303.anmeldeschirm.Kartenleser
@@ -154,7 +157,18 @@ class RosenwegAnmeldeSchirm : Activity() {
         setContentView(baue())
         // Edge-to-edge (targetSdk 36): Grund unter den Leisten, helle Symbole; Farben nur noch < API 35
         Rand.leistenSymbole(this, hell = true, grund = f.grund)
+        // "Zurueck" ab Android 13 ueber OnBackInvokedCallback (Manifest: enableOnBackInvokedCallback):
+        // mit targetSdk 36 ruft Android 16 onBackPressed gar nicht mehr auf, "Zurueck" schloss dort
+        // nur den Schirm (auch bei laufender Kamera), die App lief ohne Anmeldung weiter.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            zurueckRuf = OnBackInvokedCallback { zurueck() }.also {
+                onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, it)
+            }
+        }
     }
+
+    /** Android 13+: Rueckruf fuer "Zurueck" (Typ erst ab API 33, darum Any). */
+    private var zurueckRuf: Any? = null
 
     override fun onResume() {
         super.onResume()
@@ -177,11 +191,18 @@ class RosenwegAnmeldeSchirm : Activity() {
 
     override fun onDestroy() {
         ui.removeCallbacks(kameraZeitAus)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            (zurueckRuf as? OnBackInvokedCallback)?.let { onBackInvokedDispatcher.unregisterOnBackInvokedCallback(it) }
+        }
         super.onDestroy()
     }
 
+    /** Bis Android 12 (ab 13 kommt "Zurueck" ueber [zurueckRuf]). */
     @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() = zurueck()
+
+    private fun zurueck() {
         // Kamera an: zurueck schliesst nur die Kamera
         if (kameraAn && !prueft) {
             kameraStoppen()
@@ -192,9 +213,11 @@ class RosenwegAnmeldeSchirm : Activity() {
             fertigSchliessen()
             return
         }
-        // Ohne Anmeldung kann die App nichts: zurueck schliesst sie.
+        // Ohne Anmeldung kann die App nichts: zurueck schliesst sie - den ganzen Task. finishAffinity()
+        // reichte nicht: in Flutter-Apps hat die MainActivity taskAffinity="" (andere Affinitaet als
+        // dieser Schirm), sie blieb stehen und zeigte ihren eigenen "Anmelden"-Schirm.
         setResult(RESULT_CANCELED)
-        if (intent?.getBooleanExtra(EXTRA_ZURUECK_SCHLIESST_APP, true) == false) finish() else finishAffinity()
+        if (intent?.getBooleanExtra(EXTRA_ZURUECK_SCHLIESST_APP, true) == false) finish() else finishAndRemoveTask()
     }
 
     /** Angemeldet: falls gewuenscht noch den Nextcloud-Zugang holen, dann schliessen. */
