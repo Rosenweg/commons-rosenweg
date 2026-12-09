@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Baustein im Rosenweg-Abschnitt der Einstellungen (Commons RosenwegEinstellungen) -->
+<resources>
+    <string name="rosenweg_konto_nextcloud">Konto und Nextcloud</string>
+    <string name="rosenweg_konto_nextcloud_text">Anmeldung und Verbindung zur Rosenweg-Nextcloud</string>
+</resources>

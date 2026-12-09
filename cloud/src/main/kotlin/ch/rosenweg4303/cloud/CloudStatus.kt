@@ -72,6 +72,13 @@ object CloudStatus {
             (if (ok) "" else " – Fehler") + (if (t.isNotEmpty()) " ($t)" else "")
     }
 
+    /**
+     * Stand fuer den Baustein "Konto und Nextcloud" im Rosenweg-Abschnitt der Einstellungen
+     * (Commons RosenwegEinstellungen ruft das per Name auf, siehe Manifest und consumer-rules.pro).
+     */
+    @JvmStatic
+    fun stand(c: Context): String = kurz(c)
+
     /** Eine Zeile fuer den Einstellungseintrag. */
     fun kurz(c: Context): String {
         val konto = KontoSpeicher(c).laden()

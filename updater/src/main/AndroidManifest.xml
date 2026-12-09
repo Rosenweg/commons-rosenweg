@@ -48,7 +48,25 @@
             android:exported="false"
             android:label="Rosenweg-Updates"
             android:launchMode="singleTop"
-            android:theme="@style/RosenwegUpdater" />
+            android:theme="@style/RosenwegUpdater">
+            <!-- 0.1.10: Baustein "Nach Updates suchen" im Rosenweg-Abschnitt der Einstellungen und
+                 auf der Ueber-Seite (Commons RosenwegEinstellungen, ab 7.1.3-rosenweg.14) -->
+            <intent-filter>
+                <action android:name="ch.rosenweg4303.EINSTELLUNG" />
+            </intent-filter>
+            <meta-data
+                android:name="ch.rosenweg4303.einstellung.titel"
+                android:resource="@string/rosenweg_nach_updates_suchen" />
+            <meta-data
+                android:name="ch.rosenweg4303.einstellung.text"
+                android:resource="@string/rosenweg_nach_updates_suchen_text" />
+            <meta-data
+                android:name="ch.rosenweg4303.einstellung.reihenfolge"
+                android:value="20" />
+            <meta-data
+                android:name="ch.rosenweg4303.einstellung.ueber"
+                android:value="true" />
+        </activity>
         <receiver
             android:name="ch.rosenweg4303.updater.InstallStatus"
             android:exported="false" />
