@@ -6,6 +6,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import org.fossify.commons.compose.extensions.MyDevices
@@ -20,12 +21,16 @@ fun SettingsTitleTextComponent(
     maxLines: Int = 1,
     overflow: TextOverflow = TextOverflow.Ellipsis
 ) {
-    Box(modifier = Modifier.padding(top = SimpleTheme.dimens.padding.large)) {
+    // Rosenweg-Stil (Stefan 09.12.2026): fett, etwas groesser, mehr Luft darueber - wie
+    // SettingsSectionLabelStyle der XML-Apps und der Rosenweg-Abschnitt
+    Box(modifier = Modifier.padding(top = SimpleTheme.dimens.padding.extraLarge)) {
         Text(
             text = text,
             modifier = modifier,
             color = color,
-            fontSize = 14.sp,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 0.4.sp,
             maxLines = maxLines,
             overflow = overflow
         )

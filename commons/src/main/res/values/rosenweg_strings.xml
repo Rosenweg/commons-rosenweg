@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rosenweg-Texte (Deutsch, Schweiz). Nur Rosenweg-Apps, darum nicht uebersetzt. -->
+<resources>
+    <!-- Thema (CustomizationActivity) -->
+    <string name="rosenweg_thema_auto" translatable="false">Rosenweg (hell/dunkel nach System)</string>
+    <string name="rosenweg_material_you" translatable="false">Material You (Farben vom Hintergrundbild)</string>
+
+    <!-- Gemeinsamer Rosenweg-Abschnitt der Einstellungen (RosenwegEinstellungen) -->
+    <string name="rosenweg_abschnitt" translatable="false">Rosenweg</string>
+    <string name="rosenweg_ueber" translatable="false">Über diese App</string>
+    <string name="rosenweg_ueber_text" translatable="false">Version, Lizenzen, Quelltext und Datenschutz</string>
+
+    <!-- Ueber-Seite (AboutActivity) -->
+    <string name="rosenweg_ueber_titel" translatable="false">Über</string>
+    <string name="rosenweg_ueber_herkunft" translatable="false">Eine App der Rosenweg-Familie</string>
+    <string name="rosenweg_version" translatable="false">Version %s</string>
+    <string name="rosenweg_ueber_anpassung" translatable="false">Rosenweg-Anpassung der freien Fossify-App. Herzlichen Dank an das Fossify-Team und alle Mitwirkenden.</string>
+    <string name="rosenweg_quelltext" translatable="false">Quelltext</string>
+    <string name="rosenweg_quelltext_text" translatable="false">github.com/Rosenweg – frei unter der GPL-3.0</string>
+    <string name="rosenweg_datenschutz" translatable="false">Datenschutz</string>
+    <string name="rosenweg_datenschutz_text" translatable="false">Was die App mit deinen Daten macht</string>
+    <string name="rosenweg_datenschutz_lokal" translatable="false">Diese App speichert deine Daten nur auf diesem Gerät und sendet nichts ins Internet. Sie ist eine Rosenweg-Anpassung der freien Fossify-App (GPL-3.0); der Quelltext liegt unter github.com/Rosenweg.</string>
+    <string name="rosenweg_datenschutz_cloud" translatable="false">Diese App verbindet sich nur mit den Rosenweg-Diensten (Anmeldung, Rosenweg-Nextcloud, Updates von der Telefonanlage) – nie mit Werbe- oder Analysediensten. Deine Daten bleiben auf diesem Gerät und in deinem persönlichen Bereich der Rosenweg-Nextcloud. Sie ist eine Rosenweg-Anpassung der freien Fossify-App (GPL-3.0); der Quelltext liegt unter github.com/Rosenweg.</string>
+    <string name="rosenweg_lizenzen" translatable="false">Lizenzen</string>
+    <string name="rosenweg_lizenzen_text" translatable="false">Verwendete freie Bibliotheken</string>
+    <string name="rosenweg_hilfe" translatable="false">Häufige Fragen</string>
+    <string name="rosenweg_hilfe_text" translatable="false">Antworten zur Bedienung</string>
+    <string name="rosenweg_apps" translatable="false">Alle Rosenweg-Apps</string>
+    <string name="rosenweg_apps_text" translatable="false">rosenweg4303.ch/apps</string>
+</resources>

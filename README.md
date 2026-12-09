@@ -10,6 +10,7 @@
 - [Läuft auf](#läuft-auf)
 - [Anmeldeschirm (eigenes Handy)](#anmeldeschirm-eigenes-handy)
 - [Rosenweg Updater](#rosenweg-updater)
+- [Über und Einstellungen](#über-und-einstellungen)
 - [Aufbau](#aufbau)
 - [Bauen und verwenden](#bauen-und-verwenden)
 - [CI und Pakete](#ci-und-pakete)
@@ -25,9 +26,9 @@ Rosenweg Commons ist der Fork der Fossify Commons, gegen den alle Rosenweg-Fossi
 | Modul | Koordinate (Version) | Inhalt |
 |---|---|---|
 | `commons` | `org.fossify:commons` (`7.1.3-rosenweg.1`) | Fossify Commons ohne Spenden- und Social-Kanäle, für eigene Paketnamen `ch.rosenweg4303.*` |
-| `cloud` | `ch.rosenweg4303:cloud` (0.13.6) | Rosenweg-Nextcloud über WebDAV; Anmeldung (Anmeldeschirm mit Karte, Konto oder QR-Code, Rosenweg-Konto mit PKCE, Nextcloud-Login, Nextcloud-Zugang gleich nach der Anmeldung); Upload-Warteschlange (lokal gelöscht erst nach Bestätigung); eigene Dateien auflisten und streamen; Einstellungen pro Person in `Persönlich/.rosenweg/`; CalDAV und CardDAV ohne DAVx⁵ (ab 0.13.0 vollständig: WebDAV-Sync, Serien/Ausnahmen, Erinnerungen, Teilnehmer, Fotos, Gruppen, Hintergrund-Abgleich mit WorkManager, Konflikt-Protokoll); Einstellungsseite „Rosenweg-Nextcloud“ mit dem tatsächlichen Stand (`CloudStatus`). Bindet `updater` ein. |
+| `cloud` | `ch.rosenweg4303:cloud` (0.15.0) | Rosenweg-Nextcloud über WebDAV; Anmeldung (Anmeldeschirm mit Karte, Konto oder QR-Code, Rosenweg-Konto mit PKCE, Nextcloud-Login, Nextcloud-Zugang gleich nach der Anmeldung); Upload-Warteschlange (lokal gelöscht erst nach Bestätigung); eigene Dateien auflisten und streamen; Einstellungen pro Person in `Persönlich/.rosenweg/`; CalDAV und CardDAV ohne DAVx⁵ (ab 0.13.0 vollständig: WebDAV-Sync, Serien/Ausnahmen, Erinnerungen, Teilnehmer, Fotos, Gruppen, Hintergrund-Abgleich mit WorkManager, Konflikt-Protokoll); Einstellungsseite „Rosenweg-Nextcloud“ mit dem tatsächlichen Stand (`CloudStatus`). Bindet `updater` ein. |
 | `anmeldeschirm` | `ch.rosenweg4303:anmeldeschirm` (0.2.1) | Aussehen, Texte, Schritt-Zeilen, Farben je Gruppe (`AnmeldeFarben`) und Kartenleser des Rosenweg-Anmeldeschirms – derselbe wie der Sperrbildschirm von Rosenweg Gerät. Ohne Netz, minSdk 21. |
-| `updater` | `ch.rosenweg4303:updater` (0.1.5) | Rosenweg Updater: hält auf eigenen Handys alle Rosenweg-Apps aktuell |
+| `updater` | `ch.rosenweg4303:updater` (0.1.10) | Rosenweg Updater: hält auf eigenen Handys alle Rosenweg-Apps aktuell |
 
 Auf geteilten Telefonen hat der Zugang von Rosenweg Gerät immer Vorrang.
 
@@ -139,11 +140,26 @@ Seit 0.1.6:
 | Meldung | eigene Nummer (`NOTIF_ID`, nicht mehr 4303 – die nimmt der Vordergrunddienst von Rosenweg Messages), Kanal `rosenweg_updates` |
 | Versionsstand ans NOC | Bei jeder Prüfung meldet die zuständige App `POST https://pbx.rosenweg4303.ch/api/apps/stand`: `{"geraet": sha256("rosenweg-geraet:"+ANDROID_ID), "plattform": "android", "geteilt": bool, "system": "Android SDK n", "apps": [{"paket", "version", "version_code"}]}` – keine Personendaten. Auf geteilten Telefonen läuft die tägliche Prüfung nur dafür. |
 
+## Über und Einstellungen
+
+Ab Commons `7.1.3-rosenweg.14` (Cloud 0.15.0, Updater 0.1.10; Entscheid Stefan 09.12.2026) tragen Über-Seite und Einstellungen das Rosenweg-Design:
+
+| | |
+|---|---|
+| Farben | Rosenweg-Palette statt Fossify-Grün: Grundfarbe Rosenweg-Rot, Flächen wie rosenweg_basis, Gruppenfarbe als Akzent. Das System-Thema ist bei Rosenweg-Apps „Rosenweg (hell/dunkel nach System)“; Material You bleibt wählbar. |
+| Rosenweg-Abschnitt | oben in den Einstellungen: Konto und Nextcloud (Modul cloud), Nach Updates suchen (Modul updater), Über diese App. XML: `RosenwegEinstellungen.einbinden(this, binding.settingsHolder) { launchAbout() }`, Compose: `RosenwegAbschnitt(onUeber = …)`. Die Module melden sich per Manifest (Aktion `ch.rosenweg4303.EINSTELLUNG`), Commons hängt nicht von ihnen ab. |
+| Über | neue Seite: Logo in der Gruppenfarbe, Name, Version, Updates, Lizenzen, Quelltext, Datenschutz. Aufruf `startAboutActivity(...)` unverändert. |
+| App-Einstellungen | bleiben alle, im neuen Stil |
+
+Umzug einer App (XML und Compose): [docs/ueber-und-einstellungen.md](docs/ueber-und-einstellungen.md).
+
 ## Aufbau
 
 | Teil | Inhalt |
 |---|---|
 | `commons/` | Fossify Commons (Rosenweg-Fassung) |
+| `commons/…/RosenwegEinstellungen.kt`, `views/RosenwegAbschnitt.kt`, `compose/settings/RosenwegAbschnitt.kt` | Rosenweg-Abschnitt der Einstellungen (XML und Compose) |
+| `commons/…/AboutActivity.kt`, `compose/screens/RosenwegUeberScreen.kt`, `RosenwegUeber.kt`, `RosenwegPalette.kt` | Über-Seite und Rosenweg-Palette |
 | `cloud/…/RosenwegAnmeldeSchirm.kt`, `RosenwegAnmeldung.kt`, `KartenSitzung.kt` | Anmeldeschirm, Anmeldung mit Karte oder Konto |
 | `cloud/…/AnmeldenActivity.kt`, `NextcloudZugang.kt`, `LoginFlow.kt`, `Konto.kt` | Nextcloud-Zugang: App-Passwort von der Anlage; Einstellungsseite mit Stand (`CloudStatus.kt`) |
 | `cloud/…/Hochladen.kt`, `Ablage.kt`, `Einstellungen.kt`, `Hinweis.kt`, `WebDav.kt` | Warteschlange, Dateien, Einstellungen pro Person |

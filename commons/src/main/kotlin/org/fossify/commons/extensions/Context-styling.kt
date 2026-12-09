@@ -38,7 +38,13 @@ import org.fossify.commons.views.MyTextInputLayout
 import org.fossify.commons.views.MyTextView
 import java.io.File
 
-fun Context.isDynamicTheme() = isSPlus() && baseConfig.isSystemThemeEnabled
+/**
+ * Material You (Farben vom Hintergrundbild). Rosenweg: bei Rosenweg-Apps nur, wenn ausdruecklich
+ * gewaehlt ([org.fossify.commons.helpers.BaseConfig.isRosenwegMaterialYou]); das System-Thema ist
+ * dort die Rosenweg-Palette hell/dunkel nach System ([isAutoTheme]).
+ */
+fun Context.isDynamicTheme() = isSPlus() && baseConfig.isSystemThemeEnabled &&
+    (!Rosenweg.festesSymbol(packageName) || baseConfig.isRosenwegMaterialYou)
 
 fun Context.isBlackAndWhiteTheme(): Boolean {
     return baseConfig.textColor == Color.WHITE
@@ -54,15 +60,23 @@ fun Context.isWhiteTheme(): Boolean {
 
 fun Context.isSystemInDarkMode() = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_YES != 0
 
-fun Context.isAutoTheme() = !isSPlus() && baseConfig.isSystemThemeEnabled
+/** Hell/dunkel nach System mit der eigenen Palette (Rosenweg: auf allen Android-Fassungen). */
+fun Context.isAutoTheme() = baseConfig.isSystemThemeEnabled && !isDynamicTheme()
 
 fun Context.getProperTextColor() = when {
     isDynamicTheme() -> resources.getColor(R.color.you_neutral_text_color, theme)
+    // Rosenweg: live nach System, nicht erst nach dem naechsten Start (BaseSplashActivity)
+    isAutoTheme() -> resources.getColor(
+        if (isSystemInDarkMode()) R.color.theme_dark_text_color else R.color.theme_light_text_color, theme
+    )
     else -> baseConfig.textColor
 }
 
 fun Context.getProperBackgroundColor() = when {
     isDynamicTheme() -> resources.getColor(R.color.you_background_color, theme)
+    isAutoTheme() -> resources.getColor(
+        if (isSystemInDarkMode()) R.color.theme_dark_background_color else R.color.theme_light_background_color, theme
+    )
     else -> baseConfig.backgroundColor
 }
 

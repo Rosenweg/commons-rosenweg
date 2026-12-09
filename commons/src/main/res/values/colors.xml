@@ -1,7 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="color_primary">@color/md_green_900</color>
-    <color name="color_primary_dark">@color/md_green_200_dark</color>
+    <!-- Rosenweg (Stefan 09.12.2026 "ganz umstellen"): Rosenweg-Palette statt Fossify-Gruen.
+         Grundfarbe = Rosenweg-Rot (Gruppe bewohner); die Gruppenfarbe der Person setzt
+         RosenwegGruppenFarbe als Akzent. Flaechen wie rosenweg_basis (Material 3 aus #8B1E3F). -->
+    <color name="rosenweg_rot">#D62828</color>
+    <color name="rosenweg_rot_dunkel">#A31F1F</color>
+    <color name="rosenweg_blau">#1E3A8A</color>
+    <color name="rosenweg_gruen">#2E6B4F</color>
+    <color name="rosenweg_grundton">#8B1E3F</color>
+    <color name="rosenweg_gut">#2E7D32</color>
+    <color name="rosenweg_warnung">#B26A00</color>
+    <color name="rosenweg_grund_hell">#FFF8F7</color>
+    <color name="rosenweg_grund_dunkel">#1A1112</color>
+    <color name="rosenweg_karte_hell">#FFFFFF</color>
+    <color name="rosenweg_karte_dunkel">#271D1E</color>
+    <color name="rosenweg_rahmen_hell">#E7D6D7</color>
+    <color name="rosenweg_rahmen_dunkel">#524345</color>
+    <color name="rosenweg_schrift_hell">#22191A</color>
+    <color name="rosenweg_schrift_dunkel">#F0DEDF</color>
+    <color name="rosenweg_leise_hell">#534344</color>
+    <color name="rosenweg_leise_dunkel">#D6C2C3</color>
+
+    <color name="color_primary">@color/rosenweg_rot</color>
+    <color name="color_primary_dark">@color/rosenweg_rot_dunkel</color>
     <color name="color_accent">@color/color_primary</color>
 
     <color name="pressed_item_foreground">#08000000</color>
@@ -17,10 +38,11 @@
     <color name="light_grey_stroke">#40FFFFFF</color>
 
     <!-- Color Customization -->
-    <color name="theme_light_text_color">@color/md_grey_800_dark</color>
-    <color name="theme_light_background_color">@color/md_grey_white</color>
-    <color name="theme_dark_text_color">@color/md_grey_200</color>
-    <color name="theme_dark_background_color">#161616</color>
+    <!-- Rosenweg: hell/dunkel mit den Rosenweg-Flaechen -->
+    <color name="theme_light_text_color">@color/rosenweg_schrift_hell</color>
+    <color name="theme_light_background_color">@color/rosenweg_grund_hell</color>
+    <color name="theme_dark_text_color">@color/rosenweg_schrift_dunkel</color>
+    <color name="theme_dark_background_color">@color/rosenweg_grund_dunkel</color>
     <color name="theme_solarized_background_color">@color/md_indigo_900_dark</color>
     <color name="theme_solarized_text_color">@color/md_amber_700</color>
     <color name="theme_solarized_primary_color">@color/md_indigo_900</color>

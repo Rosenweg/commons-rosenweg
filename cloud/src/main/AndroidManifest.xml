@@ -52,6 +52,24 @@
             android:exported="false"
             android:label="Rosenweg-Nextcloud"
             android:launchMode="singleTop"
-            android:theme="@style/RosenwegCloud.Anmelden" />
+            android:theme="@style/RosenwegCloud.Anmelden">
+            <!-- 0.15.0: Baustein "Konto und Nextcloud" im Rosenweg-Abschnitt der Einstellungen
+                 (Commons RosenwegEinstellungen); Stand = CloudStatus.stand -->
+            <intent-filter>
+                <action android:name="ch.rosenweg4303.EINSTELLUNG" />
+            </intent-filter>
+            <meta-data
+                android:name="ch.rosenweg4303.einstellung.titel"
+                android:resource="@string/rosenweg_konto_nextcloud" />
+            <meta-data
+                android:name="ch.rosenweg4303.einstellung.text"
+                android:resource="@string/rosenweg_konto_nextcloud_text" />
+            <meta-data
+                android:name="ch.rosenweg4303.einstellung.reihenfolge"
+                android:value="10" />
+            <meta-data
+                android:name="ch.rosenweg4303.einstellung.stand"
+                android:value="ch.rosenweg4303.cloud.CloudStatus" />
+        </activity>
     </application>
 </manifest>

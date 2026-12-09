@@ -9,6 +9,8 @@ Gemeinsame Bibliothek der Rosenweg-Apps für die Smartphones der Siedlung Rosenw
 - **`anmeldeschirm`** (`ch.rosenweg4303:anmeldeschirm`): Aussehen, Texte, Schritt-Zeilen und Kartenleser des Rosenweg-Anmeldeschirms. Sie stammen aus dem Sperrbildschirm von Rosenweg Gerät und werden dort wieder benutzt; dazu kommen der Anmeldeschirm der Apps (`cloud`) und die Flutter-Apps über `rosenweg_basis`. Das Modul geht nicht ins Netz und hat minSdk 21.
 - **`updater`** (`ch.rosenweg4303:updater`): Rosenweg Updater. Auf Handys ohne Rosenweg Gerät prüft genau eine installierte Rosenweg-App den App-Katalog der Telefonanlage und aktualisiert alle installierten Rosenweg-Apps. Jede APK wird vor der Installation geprüft (Grösse, SHA-256, Paketname, Version, Signatur gleich der eigenen); Android lässt jede Installation bestätigen.
 
+Über-Seite, Rosenweg-Abschnitt der Einstellungen und Rosenweg-Palette: [ueber-und-einstellungen.md](ueber-und-einstellungen.md).
+
 ## Anmeldeschirm (privates Handy)
 
 Auf Handys ohne Rosenweg Gerät zeigt jede Rosenweg-App mit Anmeldung den gemeinsamen Anmeldeschirm `ch.rosenweg4303.cloud.RosenwegAnmeldeSchirm`. Er sieht aus wie der Sperrbildschirm der geteilten Telefone. Man meldet sich dort auf einem von zwei Wegen an:
