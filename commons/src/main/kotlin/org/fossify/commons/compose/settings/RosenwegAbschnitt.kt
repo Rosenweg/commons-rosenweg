@@ -41,8 +41,6 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import org.fossify.commons.R
-import org.fossify.commons.compose.extensions.MyDevices
-import org.fossify.commons.compose.theme.AppThemeSurface
 import org.fossify.commons.compose.theme.SimpleTheme
 import org.fossify.commons.helpers.RosenwegEinstellungen
 import org.fossify.commons.helpers.RosenwegPalette
@@ -207,12 +205,4 @@ fun RosenwegZeile(
 fun RosenwegTrenner(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     HorizontalDivider(modifier = modifier, thickness = 1.dp, color = Color(RosenwegPalette.rahmen(context)))
-}
-
-@MyDevices
-@Composable
-private fun RosenwegAbschnittPreview() {
-    AppThemeSurface {
-        RosenwegAbschnitt(onUeber = {})
-    }
 }

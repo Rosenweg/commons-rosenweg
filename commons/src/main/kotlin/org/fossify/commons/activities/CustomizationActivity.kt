@@ -406,17 +406,7 @@ class CustomizationActivity : BaseSimpleActivity() {
     }
 
     private fun getCurrentThemeId(): Int {
-        if (curSelectedThemeId == THEME_MATERIAL_YOU) {
-            return THEME_MATERIAL_YOU
-        }
-        if (
-            (baseConfig.isSystemThemeEnabled && !hasUnsavedChanges)
-            || curSelectedThemeId == THEME_SYSTEM
-        ) {
-            val materialYou = rosenwegThemen && baseConfig.isRosenwegMaterialYou &&
-                !hasUnsavedChanges && curSelectedThemeId != THEME_SYSTEM
-            return if (materialYou) THEME_MATERIAL_YOU else THEME_SYSTEM
-        }
+        systemWahl()?.let { return it }
 
         var themeId = THEME_CUSTOM
         resources.apply {
@@ -433,6 +423,16 @@ class CustomizationActivity : BaseSimpleActivity() {
         }
 
         return themeId
+    }
+
+    /** System-Thema oder Material You, falls eines davon gilt (Rosenweg: zwei Wahlen), sonst null. */
+    private fun systemWahl(): Int? {
+        if (curSelectedThemeId == THEME_MATERIAL_YOU) return THEME_MATERIAL_YOU
+        val system = (baseConfig.isSystemThemeEnabled && !hasUnsavedChanges) || curSelectedThemeId == THEME_SYSTEM
+        if (!system) return null
+        val materialYou = rosenwegThemen && baseConfig.isRosenwegMaterialYou &&
+            !hasUnsavedChanges && curSelectedThemeId != THEME_SYSTEM
+        return if (materialYou) THEME_MATERIAL_YOU else THEME_SYSTEM
     }
 
     private fun getThemeText(): String {

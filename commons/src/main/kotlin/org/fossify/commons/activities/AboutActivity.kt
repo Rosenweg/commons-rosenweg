@@ -12,7 +12,6 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import org.fossify.commons.R
 import org.fossify.commons.compose.extensions.enableEdgeToEdgeSimple
 import org.fossify.commons.compose.screens.RosenwegUeberScreen
-import org.fossify.commons.compose.screens.UeberZeile
 import org.fossify.commons.compose.theme.AppThemeSurface
 import org.fossify.commons.extensions.launchViewIntent
 import org.fossify.commons.helpers.APP_FAQ
@@ -23,6 +22,7 @@ import org.fossify.commons.helpers.APP_NAME
 import org.fossify.commons.helpers.APP_VERSION_NAME
 import org.fossify.commons.helpers.RosenwegEinstellungen
 import org.fossify.commons.helpers.RosenwegUeber
+import org.fossify.commons.helpers.RosenwegUeber.Zeile
 import org.fossify.commons.models.FAQItem
 
 /**
@@ -73,20 +73,20 @@ class AboutActivity : BaseComposeActivity() {
         .filter { it.aufUeber }
         .map { it to RosenwegEinstellungen.stand(this, it) }
 
-    private fun zeilen(): List<UeberZeile> = buildList {
+    private fun zeilen(): List<Zeile> = buildList {
         if (!faq.isNullOrEmpty()) {
             val hilfeText = getString(R.string.rosenweg_hilfe_text)
-            add(UeberZeile(getString(R.string.rosenweg_hilfe), hilfeText, this@AboutActivity::hilfe))
+            add(Zeile(getString(R.string.rosenweg_hilfe), hilfeText, this@AboutActivity::hilfe))
         }
         val lizenzenText = getString(R.string.rosenweg_lizenzen_text)
-        add(UeberZeile(getString(R.string.rosenweg_lizenzen), lizenzenText, this@AboutActivity::lizenzen))
+        add(Zeile(getString(R.string.rosenweg_lizenzen), lizenzenText, this@AboutActivity::lizenzen))
         val quelltext = RosenwegUeber.quelltext(this@AboutActivity)
-        add(UeberZeile(getString(R.string.rosenweg_quelltext), quelltext.removePrefix("https://")) {
+        add(Zeile(getString(R.string.rosenweg_quelltext), quelltext.removePrefix("https://")) {
             launchViewIntent(quelltext)
         })
         val datenschutzText = getString(R.string.rosenweg_datenschutz_text)
-        add(UeberZeile(getString(R.string.rosenweg_datenschutz), datenschutzText, this@AboutActivity::datenschutz))
-        add(UeberZeile(getString(R.string.rosenweg_apps), getString(R.string.rosenweg_apps_text)) {
+        add(Zeile(getString(R.string.rosenweg_datenschutz), datenschutzText, this@AboutActivity::datenschutz))
+        add(Zeile(getString(R.string.rosenweg_apps), getString(R.string.rosenweg_apps_text)) {
             launchViewIntent(RosenwegUeber.APPS)
         })
     }

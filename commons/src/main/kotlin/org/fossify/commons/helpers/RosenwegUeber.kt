@@ -28,6 +28,9 @@ object RosenwegUeber {
         "filemanager" to "file-manager",
     )
 
+    /** Eine Zeile der Ueber-Seite (Titel, Text, Klick). */
+    data class Zeile(val titel: String, val text: String?, val klick: () -> Unit)
+
     /** Ueber-Seite mit den Angaben aus dem Paket oeffnen (ohne Lizenzmaske und FAQ der App). */
     @JvmStatic
     fun oeffnen(a: Activity) {
