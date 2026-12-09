@@ -4,6 +4,8 @@ import android.app.Activity
 import android.graphics.Color
 import org.fossify.commons.R
 import org.fossify.commons.helpers.DARK_GREY
+import org.fossify.commons.helpers.ROSENWEG_GRUNDTON
+import org.fossify.commons.helpers.RosenwegFarbRegel
 
 fun Activity.getThemeId(color: Int = baseConfig.primaryColor, showTransparentTop: Boolean = false) = when {
     isDynamicTheme() -> if (isSystemInDarkMode()) R.style.AppTheme_Base_System else R.style.AppTheme_Base_System_Light
@@ -211,7 +213,11 @@ fun Activity.getThemeId(color: Int = baseConfig.primaryColor, showTransparentTop
             -12434878 -> R.style.AppTheme_Grey_800_core
             -16777216 -> R.style.AppTheme_Grey_900_core
 
-            else -> R.style.AppTheme_Green_900_core
+            // Rosenweg: Rosenweg-Rot und Gruppenfarben; sonst Rot statt Fossify-Gruen
+            RosenwegFarbRegel.Gruppe.VERWALTUNG.farbe -> R.style.AppTheme_Rosenweg_Blau_core
+            RosenwegFarbRegel.Gruppe.TECHNIK.farbe -> R.style.AppTheme_Rosenweg_Gruen_core
+            ROSENWEG_GRUNDTON -> R.style.AppTheme_Rosenweg_Grundton_core
+            else -> R.style.AppTheme_Rosenweg_Rot_core
         }
     }
 }

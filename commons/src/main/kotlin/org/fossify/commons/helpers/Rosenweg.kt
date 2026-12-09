@@ -9,6 +9,9 @@ package org.fossify.commons.helpers
  * Pruefungen und Paketnamen in Commons. Alle Rosenweg-Aenderungen in Commons
  * gehen ueber diese Datei — so bleibt der Unterschied zum Original klein.
  */
+/** Rosenweg-Grundton (rosenweg_basis RosenwegFarben.grundton), Quelle der Flaechenfarben. */
+const val ROSENWEG_GRUNDTON = 0xFF8B1E3F.toInt()
+
 object Rosenweg {
     const val PRAEFIX = "ch.rosenweg4303."
 

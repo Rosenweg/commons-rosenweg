@@ -255,6 +255,15 @@ open class BaseConfig(val context: Context) {
         get() = prefs.getBoolean(IS_SYSTEM_THEME_ENABLED, isSPlus())
         set(isSystemThemeEnabled) = prefs.edit().putBoolean(IS_SYSTEM_THEME_ENABLED, isSystemThemeEnabled).apply()
 
+    /**
+     * Rosenweg (Stefan 09.12.2026): Bei Rosenweg-Apps heisst das System-Thema "Rosenweg-Palette,
+     * hell/dunkel nach System". Die Farben vom Hintergrundbild (Material You) bleiben waehlbar,
+     * sind aber nicht mehr der Standard. Nur wirksam mit [isSystemThemeEnabled].
+     */
+    var isRosenwegMaterialYou: Boolean
+        get() = prefs.getBoolean(ROSENWEG_MATERIAL_YOU, false)
+        set(isRosenwegMaterialYou) = prefs.edit().putBoolean(ROSENWEG_MATERIAL_YOU, isRosenwegMaterialYou).apply()
+
     var wasCustomThemeSwitchDescriptionShown: Boolean
         get() = prefs.getBoolean(WAS_CUSTOM_THEME_SWITCH_DESCRIPTION_SHOWN, false)
         set(wasCustomThemeSwitchDescriptionShown) = prefs.edit().putBoolean(WAS_CUSTOM_THEME_SWITCH_DESCRIPTION_SHOWN, wasCustomThemeSwitchDescriptionShown)

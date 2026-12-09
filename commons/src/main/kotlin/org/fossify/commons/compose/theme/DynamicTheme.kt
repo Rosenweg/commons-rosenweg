@@ -14,7 +14,7 @@ fun getTheme(context: Context, materialYouTheme: Theme.SystemDefaultMaterialYou)
     val accentColor = baseConfig.accentColor
 
     val backgroundColorTheme = if (context.isDynamicTheme() || context.isAutoTheme()) {
-        if (isSystemInDarkTheme) theme_dark_background_color else Color.White
+        if (isSystemInDarkTheme) theme_dark_background_color else theme_light_background_color
     } else {
         Color(baseConfig.backgroundColor)
     }
@@ -233,7 +233,8 @@ fun getTheme(context: Context, materialYouTheme: Theme.SystemDefaultMaterialYou)
                 -12434878 -> md_grey_800
                 -16777216 -> md_grey_black_dark
 
-                else -> md_green_900
+                // Rosenweg: Rosenweg-Rot, Gruppenfarben und eigene Farben unveraendert (nicht Gruen)
+                else -> Color(primaryColorInt)
             }
             Theme.Custom(
                 primaryColorInt = customPrimaryColor.toArgb(),

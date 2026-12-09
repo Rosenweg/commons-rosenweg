@@ -90,4 +90,10 @@
     <!-- Trailing affordances -->
     <dimen name="list_trailing_icon_size">24dp</dimen>
     <dimen name="list_touch_target_min">48dp</dimen>
+
+    <!-- Rosenweg-Stil der Einstellungen und der Ueber-Seite -->
+    <dimen name="rosenweg_abschnitt_abstand">24dp</dimen>
+    <dimen name="rosenweg_abschnitt_schrift">15sp</dimen>
+    <dimen name="rosenweg_zeile_hoehe">56dp</dimen>
+    <dimen name="rosenweg_karte_radius">16dp</dimen>
 </resources>

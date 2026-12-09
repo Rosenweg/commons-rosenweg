@@ -2,9 +2,21 @@ package org.fossify.commons.compose.theme
 
 import androidx.compose.ui.graphics.Color
 
-val color_primary = Color(0xFF106D1F)
+// Rosenweg (Stefan 09.12.2026): Rosenweg-Palette statt Fossify-Gruen, wie res/values/colors.xml
+val rosenweg_rot = Color(0xFFD62828)
+val rosenweg_rot_dunkel = Color(0xFFA31F1F)
+val rosenweg_grund_hell = Color(0xFFFFF8F7)
+val rosenweg_grund_dunkel = Color(0xFF1A1112)
+val rosenweg_karte_hell = Color(0xFFFFFFFF)
+val rosenweg_karte_dunkel = Color(0xFF271D1E)
+val rosenweg_rahmen_hell = Color(0xFFE7D6D7)
+val rosenweg_rahmen_dunkel = Color(0xFF524345)
+val rosenweg_schrift_hell = Color(0xFF22191A)
+val rosenweg_schrift_dunkel = Color(0xFFF0DEDF)
+
+val color_primary = rosenweg_rot
 val color_on_primary = Color.White
-val color_primary_dark = Color(0xFF89CA8D)
+val color_primary_dark = rosenweg_rot_dunkel
 val color_accent = color_primary
 
 val pressed_item_foreground = Color(0x08000000)
@@ -424,10 +436,10 @@ val md_yellow_700_dark = Color(0xFFFBB504)
 val md_yellow_800_dark = Color(0xFFEF9606)
 val md_yellow_900_dark = Color(0xFFDA6B09)
 
-val theme_light_text_color = md_grey_800_dark
-val theme_light_background_color = md_grey_white
-val theme_dark_text_color = md_grey_200
-val theme_dark_background_color = md_grey_800_dark
+val theme_light_text_color = rosenweg_schrift_hell
+val theme_light_background_color = rosenweg_grund_hell
+val theme_dark_text_color = rosenweg_schrift_dunkel
+val theme_dark_background_color = rosenweg_grund_dunkel
 val theme_solarized_background_color = md_indigo_900_dark
 val theme_solarized_text_color = md_amber_700
 val theme_solarized_primary_color = md_indigo_900

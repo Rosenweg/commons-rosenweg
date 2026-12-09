@@ -79,7 +79,16 @@ class CustomizationActivity : BaseSimpleActivity() {
         private const val THEME_CUSTOM = 5
         private const val THEME_WHITE = 6
         private const val THEME_SYSTEM = 7
+
+        // Rosenweg (ab Android 12): THEME_SYSTEM = Rosenweg-Palette hell/dunkel nach System,
+        // Material You (Farben vom Hintergrundbild) bleibt als eigene Wahl.
+        private const val THEME_MATERIAL_YOU = 8
     }
+
+    /** Rosenweg-App ab Android 12: System-Thema und Material You sind getrennte Wahlen. */
+    private val rosenwegThemen get() = isSPlus() && Rosenweg.festesSymbol(packageName)
+
+    private fun istSystemWahl(id: Int) = id == THEME_SYSTEM || id == THEME_MATERIAL_YOU
 
     private var curTextColor = 0
     private var curBackgroundColor = 0
@@ -189,12 +198,15 @@ class CustomizationActivity : BaseSimpleActivity() {
         predefinedThemes.apply {
             put(
                 THEME_SYSTEM,
-                if (isSPlus()) {
+                if (isSPlus() && !rosenwegThemen) {
                     getSystemThemeColors()
                 } else {
                     getAutoThemeColors()
                 }
             )
+            if (rosenwegThemen) {
+                put(THEME_MATERIAL_YOU, getSystemThemeColors().copy(labelId = R.string.rosenweg_material_you))
+            }
             put(
                 THEME_LIGHT,
                 MyTheme(
@@ -285,7 +297,7 @@ class CustomizationActivity : BaseSimpleActivity() {
             updateColorTheme(it as Int, true)
             if (
                 it != THEME_CUSTOM
-                && it != THEME_SYSTEM
+                && !istSystemWahl(it)
                 && !baseConfig.wasCustomThemeSwitchDescriptionShown
             ) {
                 baseConfig.wasCustomThemeSwitchDescriptionShown = true
@@ -328,7 +340,7 @@ class CustomizationActivity : BaseSimpleActivity() {
             curTextColor = getColor(theme.textColorId)
             curBackgroundColor = getColor(theme.backgroundColorId)
 
-            if (curSelectedThemeId != THEME_SYSTEM) {
+            if (!istSystemWahl(curSelectedThemeId)) {
                 curPrimaryColor = getColor(theme.primaryColorId)
                 curAppIconColor = getColor(theme.appIconColorId)
                 if (curAccentColor == 0) {
@@ -369,7 +381,11 @@ class CustomizationActivity : BaseSimpleActivity() {
             R.color.theme_light_background_color
         }
         return MyTheme(
-            labelId = R.string.auto_light_dark_theme,
+            labelId = if (Rosenweg.festesSymbol(packageName)) {
+                R.string.rosenweg_thema_auto
+            } else {
+                R.string.auto_light_dark_theme
+            },
             textColorId = textColor,
             backgroundColorId = backgroundColor,
             primaryColorId = R.color.color_primary,
@@ -390,17 +406,22 @@ class CustomizationActivity : BaseSimpleActivity() {
     }
 
     private fun getCurrentThemeId(): Int {
+        if (curSelectedThemeId == THEME_MATERIAL_YOU) {
+            return THEME_MATERIAL_YOU
+        }
         if (
             (baseConfig.isSystemThemeEnabled && !hasUnsavedChanges)
             || curSelectedThemeId == THEME_SYSTEM
         ) {
-            return THEME_SYSTEM
+            val materialYou = rosenwegThemen && baseConfig.isRosenwegMaterialYou &&
+                !hasUnsavedChanges && curSelectedThemeId != THEME_SYSTEM
+            return if (materialYou) THEME_MATERIAL_YOU else THEME_SYSTEM
         }
 
         var themeId = THEME_CUSTOM
         resources.apply {
             for ((key, value) in predefinedThemes
-                .filter { it.key != THEME_CUSTOM && it.key != THEME_SYSTEM }) {
+                .filter { it.key != THEME_CUSTOM && !istSystemWahl(it.key) }) {
                 if (curTextColor == getColor(value.textColorId) &&
                     curBackgroundColor == getColor(value.backgroundColorId) &&
                     curPrimaryColor == getColor(value.primaryColorId) &&
@@ -429,11 +450,13 @@ class CustomizationActivity : BaseSimpleActivity() {
             binding.customizationTextColorHolder,
             binding.customizationBackgroundColorHolder
         ).forEach {
-            it.beVisibleIf(curSelectedThemeId != THEME_SYSTEM)
+            it.beVisibleIf(!istSystemWahl(curSelectedThemeId))
         }
 
+        // Rosenweg: beim Rosenweg-Thema bleibt die Hauptfarbe waehlbar (wie Auto vor Android 12)
         binding.customizationPrimaryColorHolder.beVisibleIf(
-            beVisible = curSelectedThemeId != THEME_SYSTEM || !isSPlus()
+            beVisible = curSelectedThemeId != THEME_MATERIAL_YOU &&
+                (curSelectedThemeId != THEME_SYSTEM || !isSPlus() || rosenwegThemen)
         )
     }
 
@@ -473,7 +496,8 @@ class CustomizationActivity : BaseSimpleActivity() {
 
         FontHelper.clearCache()
         baseConfig.isGlobalThemeEnabled = binding.applyToAllSwitch.isChecked
-        baseConfig.isSystemThemeEnabled = curSelectedThemeId == THEME_SYSTEM
+        baseConfig.isSystemThemeEnabled = istSystemWahl(curSelectedThemeId)
+        baseConfig.isRosenwegMaterialYou = curSelectedThemeId == THEME_MATERIAL_YOU
 
         if (isThankYouInstalled()) saveThankYouChanges()
         hasUnsavedChanges = false
@@ -917,7 +941,8 @@ class CustomizationActivity : BaseSimpleActivity() {
         else -> getCurrentPrimaryColor()
     }
 
-    private fun getMaterialYouString() = getString(R.string.system_default)
+    private fun getMaterialYouString() =
+        getString(if (rosenwegThemen) R.string.rosenweg_material_you else R.string.system_default)
 
     private fun showOrHideThankYouFeatures() {
         val showThankYouFeatures = canAccessGlobalConfig()
