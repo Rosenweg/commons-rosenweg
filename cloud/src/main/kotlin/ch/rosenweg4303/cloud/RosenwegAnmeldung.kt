@@ -145,7 +145,14 @@ object RosenwegAnmeldung {
 
     /**
      * Gueltiges Access-Token fuer Anfragen an die Anlage (blockierend). Erneuert es mit dem
-     * Refresh-Token; null = nicht (mehr) angemeldet.
+     * Refresh-Token; null = nicht (mehr) angemeldet. Wirft [java.io.IOException], wenn Authentik
+     * gerade nicht antwortet (die Anmeldung bleibt dann).
+     *
+     * Authentik (rosenweg-apps) gibt bei jedem Erneuern ein neues Refresh-Token aus und widerruft
+     * das alte. Darum: Erneuern nur einzeln (@Synchronized; alle Teile einer App laufen in einem
+     * Prozess), das neue Token sofort dauerhaft speichern ([uebernehmen], commit) und ein
+     * abgelehntes Token (invalid_grant) verwerfen - dann kommt der Anmeldeschirm, statt dass die App
+     * mit einem toten Token immer wieder Fehler zeigt (Meldung 09.12.2026).
      */
     @Synchronized
     fun zugangsToken(c: Context): String? {
@@ -153,13 +160,44 @@ object RosenwegAnmeldung {
         val jetzt = System.currentTimeMillis()
         zugang?.let { if (jetzt < zugangBis - 60_000) return it }
         val rt = entschluesseln(c, prefs(c).getString("rt", null) ?: return null) ?: return null
-        val j = token(FormBody.Builder().add("grant_type", "refresh_token").add("refresh_token", rt).add("client_id", CLIENT_ID).build())
-        if (j == null) {
-            Log.i(TAG, "Erneuern fehlgeschlagen")
-            return null
+        val body = FormBody.Builder().add("grant_type", "refresh_token").add("refresh_token", rt).add("client_id", CLIENT_ID).build()
+        val (code, text) = http.newCall(Request.Builder().url("$AUTHENTIK/token/").post(body).build()).execute().use { r ->
+            r.code to r.body?.string().orEmpty()
         }
-        uebernehmen(c, j)
-        return zugang
+        return when (erneuernErgebnis(code, text)) {
+            Erneuern.OK -> {
+                uebernehmen(c, JSONObject(text))
+                zugang
+            }
+            Erneuern.UNGUELTIG -> {
+                Log.w(TAG, "Refresh-Token abgelehnt ($code) - Anmeldung verworfen")
+                kontoVergessen(c)
+                null
+            }
+            Erneuern.SPAETER -> throw java.io.IOException("Erneuern: $code")
+        }
+    }
+
+    internal enum class Erneuern { OK, UNGUELTIG, SPAETER }
+
+    /**
+     * Antwort von Authentik auf das Erneuern: 200 = neues Token; 400/401 mit invalid_grant (Token
+     * abgelaufen, widerrufen oder schon einmal benutzt) bzw. invalid_client = Anmeldung ist weg;
+     * alles andere (5xx, 429, Proxy-Fehler) = spaeter nochmals, Anmeldung behalten.
+     */
+    internal fun erneuernErgebnis(code: Int, text: String): Erneuern = when {
+        code == 200 -> Erneuern.OK
+        (code == 400 || code == 401) && UNGUELTIG_RE.containsMatchIn(text) -> Erneuern.UNGUELTIG
+        else -> Erneuern.SPAETER
+    }
+
+    private val UNGUELTIG_RE = Regex("\"error\"\\s*:\\s*\"(invalid_grant|invalid_client)\"")
+
+    /** Browser-Anmeldung dieser App verwerfen (die Karten-Sitzung bleibt unberuehrt). */
+    private fun kontoVergessen(c: Context) {
+        zugang = null
+        zugangBis = 0
+        prefs(c).edit().remove("rt").remove("name").remove("email").remove("angemeldet_um").commit()
     }
 
     /** Die Anlage hat das Token abgelehnt (z.B. Konto gesperrt): im Speicher verwerfen. */
@@ -190,7 +228,9 @@ object RosenwegAnmeldung {
         zugang = j.getString("access_token")
         zugangBis = System.currentTimeMillis() + j.optLong("expires_in", 300) * 1000
         j.optString("refresh_token").takeIf { it.isNotEmpty() }?.let {
-            prefs(c).edit().putString("rt", verschluesseln(it)).apply()
+            // commit statt apply: das alte Token ist ab jetzt widerrufen; ginge das neue verloren
+            // (Prozess endet gleich danach), waere die App abgemeldet
+            prefs(c).edit().putString("rt", verschluesseln(it)).commit()
         }
     }
 
