@@ -42,6 +42,7 @@
              der Sperrbildschirm der geteilten Telefone -->
         <activity
             android:name="ch.rosenweg4303.cloud.RosenwegAnmeldeSchirm"
+            android:enableOnBackInvokedCallback="true"
             android:exported="false"
             android:label="Anmelden"
             android:screenOrientation="portrait"
