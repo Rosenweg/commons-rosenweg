@@ -2,6 +2,7 @@ package ch.rosenweg4303.cloud
 
 import ch.rosenweg4303.cloud.RosenwegAnmeldung.Erneuern
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 /** Antworten von Authentik beim Erneuern: wann ist die Anmeldung weg, wann nur spaeter nochmals? */
@@ -27,4 +28,8 @@ class ErneuernTest {
         assertEquals(Erneuern.SPAETER, e(400, """{"error":"invalid_request"}"""))
         assertEquals(Erneuern.SPAETER, e(403, "CrowdSec"))
     }
+
+    @Test
+    fun tokenAufrufOhneStillesWiederholen() =
+        assertFalse(RosenwegAnmeldung.tokenHttp.retryOnConnectionFailure)
 }

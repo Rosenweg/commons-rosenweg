@@ -52,6 +52,13 @@ object RosenwegAnmeldung {
 
     private val http = OkHttpClient.Builder().connectTimeout(10, TimeUnit.SECONDS).readTimeout(15, TimeUnit.SECONDS).build()
 
+    /**
+     * Fuer /token/: OkHttp schickt einen POST nach einem Verbindungsfehler sonst still noch einmal.
+     * Hatte Authentik den ersten schon verarbeitet, ist das Refresh-Token damit rotiert, der zweite
+     * benutzt das widerrufene ("Revoked refresh token was used") und das neue geht verloren.
+     */
+    internal val tokenHttp: OkHttpClient = http.newBuilder().retryOnConnectionFailure(false).build()
+
     @Volatile private var zugang: String? = null
     @Volatile private var zugangBis = 0L
 
@@ -161,7 +168,7 @@ object RosenwegAnmeldung {
         zugang?.let { if (jetzt < zugangBis - 60_000) return it }
         val rt = entschluesseln(c, prefs(c).getString("rt", null) ?: return null) ?: return null
         val body = FormBody.Builder().add("grant_type", "refresh_token").add("refresh_token", rt).add("client_id", CLIENT_ID).build()
-        val (code, text) = http.newCall(Request.Builder().url("$AUTHENTIK/token/").post(body).build()).execute().use { r ->
+        val (code, text) = tokenHttp.newCall(Request.Builder().url("$AUTHENTIK/token/").post(body).build()).execute().use { r ->
             r.code to r.body?.string().orEmpty()
         }
         return when (erneuernErgebnis(code, text)) {
@@ -216,7 +223,7 @@ object RosenwegAnmeldung {
 
     /** null bei 400/401 (abgelaufen/widerrufen) - dann ist die Anmeldung weg. Wirft bei Netzfehlern. */
     private fun token(body: FormBody): JSONObject? {
-        http.newCall(Request.Builder().url("$AUTHENTIK/token/").post(body).build()).execute().use { r ->
+        tokenHttp.newCall(Request.Builder().url("$AUTHENTIK/token/").post(body).build()).execute().use { r ->
             val text = r.body?.string().orEmpty()
             if (r.isSuccessful) return JSONObject(text)
             Log.w(TAG, "Token: ${r.code}")
