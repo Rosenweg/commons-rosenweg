@@ -3,4 +3,6 @@
 <resources>
     <string name="rosenweg_konto_nextcloud">Konto und Nextcloud</string>
     <string name="rosenweg_konto_nextcloud_text">Anmeldung und Verbindung zur Rosenweg-Nextcloud</string>
+    <!-- Anmeldeseite: nur sichtbar, wenn die App den Rosenweg Updater enthaelt (nicht im Play-Build) -->
+    <string name="rosenweg_cloud_nach_updates_suchen">Nach Updates suchen</string>
 </resources>
