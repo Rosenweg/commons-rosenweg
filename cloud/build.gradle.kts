@@ -10,7 +10,7 @@ plugins {
 }
 
 group = "ch.rosenweg4303"
-version = findProperty("CLOUD_VERSION")?.toString() ?: "0.15.1"
+version = findProperty("CLOUD_VERSION")?.toString() ?: "0.15.2"
 
 android {
     namespace = "ch.rosenweg4303.cloud"
@@ -48,7 +48,9 @@ publishing.publications {
 }
 
 dependencies {
-    // Rosenweg Updater: jede Cloud-App kann ohne Geraet alle Rosenweg-Apps aktualisieren
+    // Rosenweg Updater: jede Cloud-App kann ohne Geraet alle Rosenweg-Apps aktualisieren.
+    // Optional seit 0.15.2: cloud ruft ihn nur per Name auf (Updater.kt), Play-Builds schliessen
+    // das Modul aus (rosenweg_basis, Gradle-Eigenschaft rosenweg.play).
     api(project(":updater"))
     // Aussehen, Texte und Kartenleser des Anmeldeschirms (auch Rosenweg Geraet)
     api(project(":anmeldeschirm"))

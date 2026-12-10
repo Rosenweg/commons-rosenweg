@@ -89,11 +89,14 @@ class AnmeldenActivity : Activity() {
             addView(verbinden)
             addView(abmelden)
             addView(nochmal)
-            // Rosenweg Updater (0.1.6): sofort pruefen, Ergebnis auf eigener Seite
-            addView(Button(context).apply {
-                setText(ch.rosenweg4303.updater.R.string.rosenweg_nach_updates_suchen)
-                setOnClickListener { ch.rosenweg4303.updater.RosenwegUpdater.jetztPruefen(this@AnmeldenActivity) }
-            })
+            // Rosenweg Updater (0.1.6): sofort pruefen, Ergebnis auf eigener Seite. Nur wenn die
+            // App ihn enthaelt: Play-Builds lassen ihn weg (keine Installation ausserhalb von Play).
+            Updater.jetztPruefen()?.let { pruefen ->
+                addView(Button(context).apply {
+                    setText(R.string.rosenweg_cloud_nach_updates_suchen)
+                    setOnClickListener { pruefen(this@AnmeldenActivity) }
+                })
+            }
         }
         Rand.anwenden(inhalt, rand, rand, rand, rand)
         setContentView(ScrollView(this).apply { addView(inhalt) })
