@@ -29,6 +29,7 @@ Rosenweg Commons ist der Fork der Fossify Commons, gegen den alle Rosenweg-Fossi
 | `cloud` | `ch.rosenweg4303:cloud` (0.15.0) | Rosenweg-Nextcloud über WebDAV; Anmeldung (Anmeldeschirm mit Karte, Konto oder QR-Code, Rosenweg-Konto mit PKCE, Nextcloud-Login, Nextcloud-Zugang gleich nach der Anmeldung); Upload-Warteschlange (lokal gelöscht erst nach Bestätigung); eigene Dateien auflisten und streamen; Einstellungen pro Person in `Persönlich/.rosenweg/`; CalDAV und CardDAV ohne DAVx⁵ (ab 0.13.0 vollständig: WebDAV-Sync, Serien/Ausnahmen, Erinnerungen, Teilnehmer, Fotos, Gruppen, Hintergrund-Abgleich mit WorkManager, Konflikt-Protokoll); Einstellungsseite „Rosenweg-Nextcloud“ mit dem tatsächlichen Stand (`CloudStatus`). Bindet `updater` ein. |
 | `anmeldeschirm` | `ch.rosenweg4303:anmeldeschirm` (0.2.1) | Aussehen, Texte, Schritt-Zeilen, Farben je Gruppe (`AnmeldeFarben`) und Kartenleser des Rosenweg-Anmeldeschirms – derselbe wie der Sperrbildschirm von Rosenweg Gerät. Ohne Netz, minSdk 21. |
 | `updater` | `ch.rosenweg4303:updater` (0.1.10) | Rosenweg Updater: hält auf eigenen Handys alle Rosenweg-Apps aktuell |
+| `zustellung` | `ch.rosenweg4303:zustellung` (0.1.0) | Zustellung: FCM, sonst von selbst eigene MQTT-Verbindung zum Rosenweg-Broker (Vordergrund-Dienst), Regeln wie rosenweg-basis `Zustellweg`; Baustein „Zustellung“ in den Einstellungen. [zustellung/README.md](zustellung/README.md) |
 
 Auf geteilten Telefonen hat der Zugang von Rosenweg Gerät immer Vorrang.
 
@@ -166,6 +167,7 @@ Umzug einer App (XML und Compose): [docs/ueber-und-einstellungen.md](docs/ueber-
 | `cloud/…/dav/` | CalDAV/CardDAV-Abgleich (`KalenderAbgleich`, `KontakteAbgleich`) |
 | `anmeldeschirm/` | `AnmeldeOberflaeche`, Kartenleser, Logo |
 | `updater/` | `RosenwegUpdater`, `UpdateActivity` |
+| `zustellung/` | `Zustellung`, `Entscheidung`, `ZustellungDienst`, `RwMqttClient` |
 | `samples/` | Beispiel-App aus Fossify |
 
 ## Bauen und verwenden
@@ -176,7 +178,7 @@ Lokal ins Maven-Repository veröffentlichen (`mavenLocal()`):
 ./gradlew -PVERSION=7.1.3-rosenweg.1 publishToMavenLocal
 ```
 
-Das veröffentlicht `org.fossify:commons:7.1.3-rosenweg.1` sowie `cloud`, `anmeldeschirm` und `updater` mit den Versionen aus ihren `build.gradle.kts` (überschreibbar mit `-PCLOUD_VERSION=…`, `-PANMELDESCHIRM_VERSION=…`, `-PUPDATER_VERSION=…`). Danach die Apps bauen, z. B. `./gradlew assembleFossRelease`.
+Das veröffentlicht `org.fossify:commons:7.1.3-rosenweg.1` sowie `cloud`, `anmeldeschirm`, `updater` und `zustellung` mit den Versionen aus ihren `build.gradle.kts` (überschreibbar mit `-PCLOUD_VERSION=…`, `-PANMELDESCHIRM_VERSION=…`, `-PUPDATER_VERSION=…`, `-PZUSTELLUNG_VERSION=…`). Danach die Apps bauen, z. B. `./gradlew assembleFossRelease`.
 
 Mehr: [docs/entwickeln.md](docs/entwickeln.md).
 
