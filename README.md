@@ -10,6 +10,7 @@
 - [Läuft auf](#läuft-auf)
 - [Anmeldeschirm (eigenes Handy)](#anmeldeschirm-eigenes-handy)
 - [Rosenweg Updater](#rosenweg-updater)
+- [Kennung „ist Rosenweg-App“](#kennung-ist-rosenweg-app-ab-cloud-0153)
 - [Über und Einstellungen](#über-und-einstellungen)
 - [Aufbau](#aufbau)
 - [Bauen und verwenden](#bauen-und-verwenden)
@@ -26,7 +27,7 @@ Rosenweg Commons ist der Fork der Fossify Commons, gegen den alle Rosenweg-Fossi
 | Modul | Koordinate (Version) | Inhalt |
 |---|---|---|
 | `commons` | `org.fossify:commons` (`7.1.3-rosenweg.1`) | Fossify Commons ohne Spenden- und Social-Kanäle, für eigene Paketnamen `ch.rosenweg4303.*` |
-| `cloud` | `ch.rosenweg4303:cloud` (0.15.0) | Rosenweg-Nextcloud über WebDAV; Anmeldung (Anmeldeschirm mit Karte, Konto oder QR-Code, Rosenweg-Konto mit PKCE, Nextcloud-Login, Nextcloud-Zugang gleich nach der Anmeldung); Upload-Warteschlange (lokal gelöscht erst nach Bestätigung); eigene Dateien auflisten und streamen; Einstellungen pro Person in `Persönlich/.rosenweg/`; CalDAV und CardDAV ohne DAVx⁵ (ab 0.13.0 vollständig: WebDAV-Sync, Serien/Ausnahmen, Erinnerungen, Teilnehmer, Fotos, Gruppen, Hintergrund-Abgleich mit WorkManager, Konflikt-Protokoll); Einstellungsseite „Rosenweg-Nextcloud“ mit dem tatsächlichen Stand (`CloudStatus`). Bindet `updater` ein. |
+| `cloud` | `ch.rosenweg4303:cloud` (0.15.3) | Rosenweg-Nextcloud über WebDAV; Anmeldung (Anmeldeschirm mit Karte, Konto oder QR-Code, Rosenweg-Konto mit PKCE, Nextcloud-Login, Nextcloud-Zugang gleich nach der Anmeldung); Upload-Warteschlange (lokal gelöscht erst nach Bestätigung); eigene Dateien auflisten und streamen; Einstellungen pro Person in `Persönlich/.rosenweg/`; CalDAV und CardDAV ohne DAVx⁵ (ab 0.13.0 vollständig: WebDAV-Sync, Serien/Ausnahmen, Erinnerungen, Teilnehmer, Fotos, Gruppen, Hintergrund-Abgleich mit WorkManager, Konflikt-Protokoll); Einstellungsseite „Rosenweg-Nextcloud“ mit dem tatsächlichen Stand (`CloudStatus`); Kennung „ist Rosenweg-App“ (`ch.rosenweg4303.IST_ROSENWEG_APP`, ab 0.15.3, siehe unten). Bindet `updater` ein (ab 0.15.2 optional, Play-Builds lassen ihn weg). |
 | `anmeldeschirm` | `ch.rosenweg4303:anmeldeschirm` (0.2.1) | Aussehen, Texte, Schritt-Zeilen, Farben je Gruppe (`AnmeldeFarben`) und Kartenleser des Rosenweg-Anmeldeschirms – derselbe wie der Sperrbildschirm von Rosenweg Gerät. Ohne Netz, minSdk 21. |
 | `updater` | `ch.rosenweg4303:updater` (0.1.10) | Rosenweg Updater: hält auf eigenen Handys alle Rosenweg-Apps aktuell |
 | `zustellung` | `ch.rosenweg4303:zustellung` (0.1.0) | Zustellung: FCM, sonst von selbst eigene MQTT-Verbindung zum Rosenweg-Broker (Vordergrund-Dienst), Regeln wie rosenweg-basis `Zustellweg`; Baustein „Zustellung“ in den Einstellungen. [zustellung/README.md](zustellung/README.md) |
@@ -129,7 +130,7 @@ Android lässt jede Installation bestätigen. Auf geteilten Telefonen übernimmt
 
 Push (0.1.9): Apps mit FCM rufen bei einer Meldung des Servers (Thema `apps-katalog`) `RosenwegUpdater.katalogGemeldet(context, apps)` auf; ist eine installierte Rosenweg-App älter als im Katalog, prüft und meldet der Updater sofort (Arbeit `Sofort`, ohne Zuständigkeit). Erste App mit Push: Rosenweg Uhr.
 
-Welche App prüft: die erste installierte aus `RosenwegUpdater.ZUSTAENDIG` (mit Updater und Rosenweg-Signatur). Seit 0.1.8 findet der Updater jede App mit dem Modul selbst (Empfänger `RosenwegAppKennung` mit der Aktion `ch.rosenweg4303.ROSENWEG_APP`, im Manifest per `<queries><intent>`); neue Apps müssen in keine Liste mehr. `ZUSTAENDIG` bleibt die feste Reihenfolge (auch für ältere Apps), gefundene weitere Apps folgen alphabetisch. Ist keine App der Liste installiert, prüft eine App ausserhalb der Liste selbst. Die Flutter-Apps bekommen den Updater auf Android über `rosenweg_basis`; auf den Computern hat `rosenweg_basis` einen eigenen (Linux, macOS, Windows).
+Welche App prüft: die erste installierte aus `RosenwegUpdater.ZUSTAENDIG` (mit Updater und Rosenweg-Signatur). Seit 0.1.8 findet der Updater jede App mit dem Modul selbst (Empfänger `RosenwegAppKennung` mit der Aktion `ch.rosenweg4303.ROSENWEG_APP`, im Manifest per `<queries><intent>`); neue Apps müssen in keine Liste mehr. Diese Kennung heisst „hat den Updater“; Play-Fassungen ohne Updater tragen sie nicht. `ZUSTAENDIG` bleibt die feste Reihenfolge (auch für ältere Apps), gefundene weitere Apps folgen alphabetisch. Ist keine App der Liste installiert, prüft eine App ausserhalb der Liste selbst. Die Flutter-Apps bekommen den Updater auf Android über `rosenweg_basis`; auf den Computern hat `rosenweg_basis` einen eigenen (Linux, macOS, Windows).
 
 Aus ist der Updater nur, wo andere aktualisieren: auf geteilten Telefonen (Rosenweg Gerät installiert aus dem Katalog) und – bei den Flutter-Apps – auf Rosenweg-Stationen (os-stationen).
 
@@ -140,6 +141,15 @@ Seit 0.1.6:
 | „Nach Updates suchen“ | `RosenwegUpdater.jetztPruefen(context)` – für den Knopf in den Einstellungen jeder App (bei „Abmelden“ bzw. im Konto-Menü). Prüft sofort und zeigt „Aktuell“, „Neue Fassung X – Installieren“ oder den Fehler im Klartext (`RosenwegUpdater.klartext`). Geht aus jeder App, nicht nur aus der zuständigen. Auf geteilten Telefonen: Hinweis „Rosenweg Gerät hält die Apps aktuell“. |
 | Meldung | eigene Nummer (`NOTIF_ID`, nicht mehr 4303 – die nimmt der Vordergrunddienst von Rosenweg Messages), Kanal `rosenweg_updates` |
 | Versionsstand ans NOC | Bei jeder Prüfung meldet die zuständige App `POST https://pbx.rosenweg4303.ch/api/apps/stand`: `{"geraet": sha256("rosenweg-geraet:"+ANDROID_ID), "plattform": "android", "geteilt": bool, "system": "Android SDK n", "apps": [{"paket", "version", "version_code"}]}` – keine Personendaten. Auf geteilten Telefonen läuft die tägliche Prüfung nur dafür. |
+
+## Kennung „ist Rosenweg-App“ (ab Cloud 0.15.3)
+
+Jede App mit `cloud` bietet die Aktion `ch.rosenweg4303.IST_ROSENWEG_APP` an (Empfänger `ch.rosenweg4303.cloud.RosenwegAppKennung`), auch die Play-Fassungen ohne Updater. Rosenweg Anmeldung listet damit „Apps auf diesem Handy“; `RosenwegApp.installierte(context)` gibt die Paketnamen. Die Kennung löst nichts aus (kein Update, keine Installation), der Empfänger ist nur für das System aufrufbar.
+
+| Kennung | Modul | heisst | genutzt von |
+|---|---|---|---|
+| `ch.rosenweg4303.IST_ROSENWEG_APP` | `cloud` (ab 0.15.3) | ist eine Rosenweg-App | Rosenweg Anmeldung (Liste) |
+| `ch.rosenweg4303.ROSENWEG_APP` | `updater` (ab 0.1.8) | hat den Rosenweg Updater | Updater (wer prüft für alle), Anmeldung als Rückfall für Apps mit älterem cloud |
 
 ## Über und Einstellungen
 

@@ -13,9 +13,24 @@
     <uses-permission android:name="ch.rosenweg4303.permission.ANLAGE" />
     <queries>
         <provider android:authorities="ch.rosenweg4303.telefon.anlage" />
+        <!-- 0.15.3: andere Rosenweg-Apps an ihrer Kennung erkennen (RosenwegApp.installierte) -->
+        <intent>
+            <action android:name="ch.rosenweg4303.IST_ROSENWEG_APP" />
+        </intent>
     </queries>
 
     <application>
+        <!-- 0.15.3: Kennung "ist Rosenweg-App" fuer Rosenweg Anmeldung, auch in Play-Fassungen ohne
+             Updater. Getrennt von ch.rosenweg4303.ROSENWEG_APP (Updater, "hat den Updater"). Tut
+             nichts; INSTALL_PACKAGES hat nur das System, also kann niemand sie ausloesen. -->
+        <receiver
+            android:name="ch.rosenweg4303.cloud.RosenwegAppKennung"
+            android:exported="true"
+            android:permission="android.permission.INSTALL_PACKAGES">
+            <intent-filter>
+                <action android:name="ch.rosenweg4303.IST_ROSENWEG_APP" />
+            </intent-filter>
+        </receiver>
         <!-- Rosenweg Geraet fragt vor dem Abmelden, ob noch etwas hochzuladen ist -->
         <provider
             android:name="ch.rosenweg4303.cloud.HochladenStatus"
