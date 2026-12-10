@@ -189,10 +189,20 @@ object MqttCodec {
  * Strom-Dekoder: Ein WebSocket-Frame kann Teile eines Pakets oder mehrere Pakete
  * enthalten. Bytes werden gesammelt, bis Kopf + Restlaenge (varint) + Rumpf da sind.
  */
-class MqttDekoder {
+class MqttDekoder(private val hoechstens: Int = MAX_PAKET) {
+    companion object {
+        /** Groesstes angenommenes Paket (Restlaenge). Unsere Meldungen sind wenige hundert Bytes. */
+        const val MAX_PAKET = 256 * 1024
+    }
+
     private var puffer = ByteArray(0)
     private var laenge = 0
 
+    /**
+     * Wirft [MqttProtokollFehler], sobald ein Paket mehr als [hoechstens] Bytes ankuendigt (noch
+     * bevor es gepuffert wird) oder ungelesene Daten diese Grenze ueberschreiten. Der Client trennt
+     * dann die Verbindung (RwMqttClient: webSocket.cancel).
+     */
     fun fuettere(daten: ByteArray, offset: Int = 0, anzahl: Int = daten.size): List<MqttPaket> {
         if (laenge + anzahl > puffer.size) {
             puffer = puffer.copyOf(maxOf(puffer.size * 2, laenge + anzahl, 256))
@@ -223,6 +233,7 @@ class MqttDekoder {
                 mult *= 128
             }
             if (!fertig) break
+            if (rest > hoechstens) throw MqttProtokollFehler("Paket zu gross ($rest Bytes)")
             if (laenge - i < rest) break
             ergebnis.add(MqttCodec.dekodiere(kopf, puffer.copyOfRange(i, i + rest)))
             pos = i + rest
@@ -231,6 +242,8 @@ class MqttDekoder {
             System.arraycopy(puffer, pos, puffer, 0, laenge - pos)
             laenge -= pos
         }
+        // offen bleibt hoechstens ein angefangenes Paket: Kopf (1) + Restlaenge (bis 4) + Rumpf
+        if (laenge > hoechstens + 5) throw MqttProtokollFehler("Zu viele ungelesene Daten")
         return ergebnis
     }
 

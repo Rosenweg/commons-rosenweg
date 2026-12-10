@@ -114,4 +114,23 @@ class MqttCodecTest {
     fun zuLangeRestlaengeIstFehler() {
         MqttDekoder().fuettere(bytes(0x30, 0xFF, 0xFF, 0xFF, 0xFF, 0x01))
     }
+
+    @Test(expected = MqttProtokollFehler::class)
+    fun zuGrossesPaketSofortFehler() {
+        // PUBLISH mit angekuendigten 1 MB: Fehler schon am Kopf, bevor der Rumpf kommt
+        val kopf = byteArrayOf(0x30) + MqttCodec.laengeKodieren(1024 * 1024)
+        MqttDekoder().fuettere(kopf)
+    }
+
+    @Test
+    fun paketAnDerGrenzeGeht() {
+        val d = MqttDekoder(hoechstens = 300)
+        val p = MqttCodec.publish("t", ByteArray(290), 0, false, null)
+        assertEquals(1, d.fuettere(p).size)
+    }
+
+    @Test(expected = MqttProtokollFehler::class)
+    fun restlaengeHoechstensVierBytes() {
+        MqttDekoder().fuettere(bytes(0x30, 0x80, 0x80, 0x80, 0x80, 0x01))
+    }
 }
