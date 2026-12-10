@@ -70,7 +70,7 @@ jobs:
               | sed -nE 's/^version = findProperty\("[A-Z_]+"\)\?\.toString\(\) \?: "([^"]+)".*/\1/p' | head -1
           }
           module=""
-          for m in cloud updater anmeldeschirm; do
+          for m in cloud updater anmeldeschirm zustellung; do
             neu=$(fassung "$m" HEAD); alt=""
             [ -n "$vor" ] && alt=$(fassung "$m" "$vor")
             if [ -n "$neu" ] && [ "$neu" != "$alt" ]; then module="$module $m=$neu"; fi

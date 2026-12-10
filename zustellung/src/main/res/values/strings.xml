@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zustellung_titel">Zustellung</string>
+    <string name="zustellung_kanal">Eigene Verbindung zum Rosenweg</string>
+    <string name="zustellung_kanal_text">Zeigt an, solange die App ohne Google direkt mit dem Rosenweg verbunden ist, und fragt, wenn sie die eigene Verbindung braucht.</string>
+    <string name="zustellung_meldung_titel">Eigene Verbindung zum Rosenweg</string>
+    <string name="zustellung_meldung_text">Änderungen kommen direkt vom Rosenweg-Server, weil Meldungen über Google gerade nicht ankommen.</string>
+    <string name="zustellung_starten_titel">Eigene Verbindung nötig</string>
+    <string name="zustellung_starten_text">Meldungen kommen gerade nicht über Google. Tippen, um die eigene Verbindung zu starten.</string>
+    <string name="zustellung_wunsch">Immer eigene Verbindung</string>
+    <string name="zustellung_erklaerung">Normalerweise meldet Google (FCM) Änderungen sofort. Geht das nicht – ohne Google-Play-Dienste, ohne Internet im Rosenweg-Netz oder in der Krise –, verbindet sich die App selbst mit dem Rosenweg-Server und zeigt dafür eine dauerhafte Benachrichtigung. Sobald FCM wieder geht, endet die eigene Verbindung.</string>
+</resources>

@@ -24,9 +24,9 @@ concurrency:
 env:
   GITHUB_ACTOR: ${{ github.actor }}
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  BAUEN: ":commons:assembleRelease :anmeldeschirm:assembleRelease :updater:assembleRelease :cloud:assembleRelease"
-  TESTEN: ":commons:testDebugUnitTest :cloud:testDebugUnitTest :updater:testDebugUnitTest :anmeldeschirm:testDebugUnitTest"
-  LINT: ":commons:lintDebug :anmeldeschirm:lintDebug :updater:lintDebug :cloud:lintDebug"
+  BAUEN: ":commons:assembleRelease :anmeldeschirm:assembleRelease :updater:assembleRelease :cloud:assembleRelease :zustellung:assembleRelease"
+  TESTEN: ":commons:testDebugUnitTest :cloud:testDebugUnitTest :updater:testDebugUnitTest :anmeldeschirm:testDebugUnitTest :zustellung:testDebugUnitTest"
+  LINT: ":commons:lintDebug :anmeldeschirm:lintDebug :updater:lintDebug :cloud:lintDebug :zustellung:lintDebug"
 
 jobs:
   # Runner-Wahl (Rosenweg/rosenweg-basis, runner-wahl.yml): privat immer eigene,

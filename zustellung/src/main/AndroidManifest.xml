@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Rosenweg Zustellung: eigene MQTT-Verbindung, wenn FCM nicht zustellen kann (README.md) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- nach dem Neustart wieder verbinden, wenn die eigene Verbindung gilt -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application>
+        <!-- Vordergrund-Dienst nur, solange die eigene Verbindung gilt. specialUse: kein anderer Typ
+             passt (remoteMessaging ist fuer Textnachrichten zwischen Geraeten, dataSync hat ab
+             Android 15 ein 6-h-Limit und darf nicht nach dem Neustart starten). Der Messenger darf
+             den Typ per tools:replace auf remoteMessaging setzen. Text fuer die Play-Pruefung: -->
+        <service
+            android:name="ch.rosenweg4303.zustellung.ZustellungDienst"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Fallback delivery of sync notifications from the app's own self-hosted server over a persistent MQTT connection. Runs only while Firebase Cloud Messaging cannot deliver (no Google Play services, no FCM token, local network without internet, or crisis mode) and stops as soon as FCM works again. A notification is shown the whole time and it shows why in the app settings." />
+        </service>
+
+        <receiver
+            android:name="ch.rosenweg4303.zustellung.ZustellungStart"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Baustein "Zustellung" im Rosenweg-Abschnitt der Einstellungen (Commons RosenwegEinstellungen):
+             Stand "Zustellung: FCM" / "Zustellung: eigene Verbindung (offline)" -->
+        <activity
+            android:name="ch.rosenweg4303.zustellung.ZustellungActivity"
+            android:exported="false"
+            android:label="@string/zustellung_titel"
+            android:theme="@android:style/Theme.DeviceDefault.Light.Dialog">
+            <intent-filter>
+                <action android:name="ch.rosenweg4303.EINSTELLUNG" />
+            </intent-filter>
+            <meta-data
+                android:name="ch.rosenweg4303.einstellung.titel"
+                android:resource="@string/zustellung_titel" />
+            <meta-data
+                android:name="ch.rosenweg4303.einstellung.reihenfolge"
+                android:value="30" />
+            <meta-data
+                android:name="ch.rosenweg4303.einstellung.stand"
+                android:value="ch.rosenweg4303.zustellung.Zustellung" />
+        </activity>
+    </application>
+</manifest>
