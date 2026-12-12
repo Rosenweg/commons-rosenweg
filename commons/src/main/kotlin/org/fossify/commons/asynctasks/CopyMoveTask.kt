@@ -5,6 +5,7 @@ import android.app.NotificationManager
 import android.content.ContentValues
 import android.os.AsyncTask
 import android.os.Handler
+import android.os.Looper
 import android.provider.MediaStore
 import androidx.core.app.NotificationCompat
 import androidx.core.util.Pair
@@ -45,7 +46,7 @@ class CopyMoveTask(
     private var mMaxSize = 0
     private var mNotifId = 0
     private var mIsTaskOver = false
-    private var mProgressHandler = Handler()
+    private var mProgressHandler = Handler(Looper.getMainLooper())
 
     init {
         mListener = WeakReference(listener)
