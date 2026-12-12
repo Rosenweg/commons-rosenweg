@@ -23,7 +23,8 @@ import org.fossify.commons.extensions.*
 class PurchaseThankYouDialog(val activity: Activity) {
     init {
         val view = DialogPurchaseThankYouBinding.inflate(activity.layoutInflater, null, false).apply {
-            purchaseThankYou.text = Html.fromHtml(activity.getString(R.string.purchase_thank_you), Html.FROM_HTML_MODE_LEGACY)
+            purchaseThankYou.text =
+                Html.fromHtml(activity.getString(R.string.purchase_thank_you), Html.FROM_HTML_MODE_LEGACY)
             purchaseThankYou.movementMethod = LinkMovementMethod.getInstance()
             purchaseThankYou.removeUnderlines()
         }

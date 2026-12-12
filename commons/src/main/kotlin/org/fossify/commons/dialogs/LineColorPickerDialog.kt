@@ -173,6 +173,9 @@ class LineColorPickerDialog(
     private fun getColors(id: Int) = activity.resources.getIntArray(id).toCollection(ArrayList())
 }
 
+// Oeffentliche API: Aufrufer (auch andere Apps) uebergeben den Ereignis-Callback als Trailing-Lambda;
+// eine neue Parameter-Reihenfolge wuerde sie brechen. Seit BasicAlertDialog meldet compose-rules das neu.
+@Suppress("LambdaParameterEventTrailing")
 @Composable
 fun LineColorPickerAlertDialog(
     alertDialogState: AlertDialogState,
