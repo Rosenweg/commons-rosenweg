@@ -9,7 +9,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
@@ -73,11 +73,11 @@ fun ChangeViewTypeAlertDialog(
     modifier: Modifier = Modifier,
     onTypeChosen: (type: Int) -> Unit
 ) {
-    val context = LocalContext.current
-    val items = remember {
+    val resources = LocalResources.current
+    val items = remember(resources) {
         listOf(
-            ViewType(title = context.getString(R.string.grid), type = VIEW_TYPE_GRID),
-            ViewType(title = context.getString(R.string.list), type = VIEW_TYPE_LIST)
+            ViewType(title = resources.getString(R.string.grid), type = VIEW_TYPE_GRID),
+            ViewType(title = resources.getString(R.string.list), type = VIEW_TYPE_LIST)
         ).toImmutableList()
     }
 
