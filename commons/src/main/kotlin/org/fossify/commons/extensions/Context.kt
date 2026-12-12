@@ -48,6 +48,7 @@ import android.telecom.TelecomManager
 import android.telephony.PhoneNumberUtils
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.ImageView
 import android.widget.TextView
@@ -1065,14 +1066,33 @@ val Context.portrait get() = resources.configuration.orientation == Configuratio
 
 val Context.usableScreenSize: Point
     get() {
+        if (isRPlus()) {
+            // Ersatz laut Display.getSize(): aktuelle Fenstergrösse ohne Navigationsleiste/Notch
+            val metrics = windowManager.currentWindowMetrics
+            val insets = metrics.windowInsets.getInsetsIgnoringVisibility(
+                WindowInsets.Type.navigationBars() or WindowInsets.Type.displayCutout()
+            )
+            return Point(
+                metrics.bounds.width() - insets.left - insets.right,
+                metrics.bounds.height() - insets.top - insets.bottom
+            )
+        }
         val size = Point()
+        // Vor Android 11 gibt es keine WindowMetrics; der alte Weg ist dort der einzige.
+        @Suppress("DEPRECATION")
         windowManager.defaultDisplay.getSize(size)
         return size
     }
 
 val Context.realScreenSize: Point
     get() {
+        if (isRPlus()) {
+            val bounds = windowManager.maximumWindowMetrics.bounds
+            return Point(bounds.width(), bounds.height())
+        }
         val size = Point()
+        // Vor Android 11 gibt es keine WindowMetrics; der alte Weg ist dort der einzige.
+        @Suppress("DEPRECATION")
         windowManager.defaultDisplay.getRealSize(size)
         return size
     }
