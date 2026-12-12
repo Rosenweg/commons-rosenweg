@@ -16,7 +16,7 @@ import android.widget.ImageView
 import androidx.annotation.ColorInt
 import androidx.appcompat.app.AlertDialog
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
@@ -143,6 +143,9 @@ class ColorPickerDialog(
     }
 }
 
+// Oeffentliche API: Aufrufer (auch andere Apps) uebergeben den Ereignis-Callback als Trailing-Lambda;
+// eine neue Parameter-Reihenfolge wuerde sie brechen. Seit BasicAlertDialog meldet compose-rules das neu.
+@Suppress("LambdaParameterEventTrailing")
 @Composable
 fun ColorPickerAlertDialog(
     alertDialogState: AlertDialogState,
@@ -157,7 +160,7 @@ fun ColorPickerAlertDialog(
     val context = LocalContext.current
     var wasDimmedBackgroundRemoved by remember { mutableStateOf(false) }
 
-    AlertDialog(
+    BasicAlertDialog(
         modifier = modifier
             .dialogBorder(),
         onDismissRequest = alertDialogState::hide,

@@ -30,7 +30,7 @@ class AppSideloadedDialog(val activity: Activity, val callback: () -> Unit) {
     init {
         val view = DialogTextviewBinding.inflate(activity.layoutInflater, null, false).apply {
             val text = String.format(activity.getString(R.string.sideloaded_app), url)
-            textView.text = Html.fromHtml(text)
+            textView.text = Html.fromHtml(text, Html.FROM_HTML_MODE_LEGACY)
             textView.movementMethod = LinkMovementMethod.getInstance()
         }
 

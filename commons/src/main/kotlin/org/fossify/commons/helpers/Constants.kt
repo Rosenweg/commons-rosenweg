@@ -663,7 +663,7 @@ fun getFilePlaceholderDrawables(context: Context): HashMap<String, Drawable> {
         put("xml", R.drawable.ic_file_xml)
         put("zip", R.drawable.ic_file_zip)
     }.forEach { (key, value) ->
-        fileDrawables[key] = context.resources.getDrawable(value)
+        fileDrawables[key] = context.resources.getDrawable(value, null)
     }
     return fileDrawables
 }
@@ -697,6 +697,8 @@ const val DEFAULT_ADDRESS_TYPE = ContactsContract.CommonDataKinds.StructuredPost
 const val DEFAULT_EVENT_TYPE = ContactsContract.CommonDataKinds.Event.TYPE_BIRTHDAY
 const val DEFAULT_ORGANIZATION_TYPE = ContactsContract.CommonDataKinds.Organization.TYPE_WORK
 const val DEFAULT_WEBSITE_TYPE = ContactsContract.CommonDataKinds.Website.TYPE_HOMEPAGE
+// kein Ersatz in Android, Altdaten lesen (ContactsContract IM ohne Nachfolger entfernt)
+@Suppress("DEPRECATION")
 const val DEFAULT_IM_TYPE = ContactsContract.CommonDataKinds.Im.PROTOCOL_SKYPE
 const val DEFAULT_MIMETYPE = ContactsContract.CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE
 

@@ -3,7 +3,7 @@ package org.fossify.commons.dialogs
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
@@ -66,6 +66,9 @@ class ChangeViewTypeDialog(val activity: BaseSimpleActivity, val callback: () ->
 @Immutable
 data class ViewType(val title: String, val type: Int)
 
+// Oeffentliche API: Aufrufer (auch andere Apps) uebergeben den Ereignis-Callback als Trailing-Lambda;
+// eine neue Parameter-Reihenfolge wuerde sie brechen. Seit BasicAlertDialog meldet compose-rules das neu.
+@Suppress("LambdaParameterEventTrailing")
 @Composable
 fun ChangeViewTypeAlertDialog(
     alertDialogState: AlertDialogState,
@@ -85,7 +88,7 @@ fun ChangeViewTypeAlertDialog(
         derivedStateOf { items.map { it.title } }
     }
     val (selected, setSelected) = remember { mutableStateOf(items.firstOrNull { it.type == selectedViewType }?.title) }
-    AlertDialog(onDismissRequest = alertDialogState::hide) {
+    BasicAlertDialog(onDismissRequest = alertDialogState::hide) {
         DialogSurface {
             Column(
                 modifier = modifier

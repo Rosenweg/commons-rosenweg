@@ -143,7 +143,7 @@ class FilepickerItemsAdapter(
     private fun initDrawables() {
         folderDrawable = resources.getColoredDrawableWithColor(R.drawable.ic_folder_vector, properPrimaryColor)
         folderDrawable.alpha = 180
-        fileDrawable = resources.getDrawable(R.drawable.ic_file_generic)
+        fileDrawable = resources.getDrawable(R.drawable.ic_file_generic, null)
         fileDrawables = getFilePlaceholderDrawables(activity)
     }
 

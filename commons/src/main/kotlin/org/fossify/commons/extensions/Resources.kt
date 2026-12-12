@@ -8,7 +8,7 @@ import android.graphics.PorterDuffColorFilter
 import android.graphics.drawable.Drawable
 
 fun Resources.getColoredBitmap(resourceId: Int, newColor: Int): Bitmap {
-    val drawable = getDrawable(resourceId)
+    val drawable = getDrawable(resourceId, null)
     val bitmap = Bitmap.createBitmap(drawable.intrinsicWidth, drawable.intrinsicHeight, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
     drawable.setBounds(0, 0, canvas.width, canvas.height)
@@ -17,10 +17,10 @@ fun Resources.getColoredBitmap(resourceId: Int, newColor: Int): Bitmap {
     return bitmap
 }
 
-fun Resources.getColoredDrawable(drawableId: Int, colorId: Int, alpha: Int = 255) = getColoredDrawableWithColor(drawableId, getColor(colorId), alpha)
+fun Resources.getColoredDrawable(drawableId: Int, colorId: Int, alpha: Int = 255) = getColoredDrawableWithColor(drawableId, getColor(colorId, null), alpha)
 
 fun Resources.getColoredDrawableWithColor(drawableId: Int, color: Int, alpha: Int = 255): Drawable {
-    val drawable = getDrawable(drawableId)
+    val drawable = getDrawable(drawableId, null)
     drawable.mutate().applyColorFilter(color)
     drawable.mutate().alpha = alpha
     return drawable
