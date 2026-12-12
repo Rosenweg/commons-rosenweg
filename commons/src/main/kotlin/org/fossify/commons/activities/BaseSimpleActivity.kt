@@ -538,6 +538,130 @@ abstract class BaseSimpleActivity : EdgeToEdgeActivity() {
      * `onActivityResult`: Apps ueberschreiben diese Methode und rufen `super` auf.
      */
     open fun onActivityResultReceived(requestCode: Int, resultCode: Int, resultData: Intent?) {
+        val isOk = resultCode == RESULT_OK
+        when (requestCode) {
+            CREATE_DOCUMENT_SDK_30 -> onCreateDocumentSdk30Result(resultCode, resultData)
+            OPEN_DOCUMENT_TREE_FOR_SDK_30 -> onOpenDocumentTreeSdk30Result(resultCode, resultData)
+
+            OPEN_DOCUMENT_TREE_FOR_ANDROID_DATA_OR_OBB ->
+                onAndroidDataOrObbTreeResult(requestCode, resultCode, resultData)
+
+            OPEN_DOCUMENT_TREE_SD -> onSdTreeResult(requestCode, resultCode, resultData)
+            OPEN_DOCUMENT_TREE_OTG -> onOtgTreeResult(requestCode, resultCode, resultData)
+            SELECT_EXPORT_SETTINGS_FILE_INTENT -> onExportSettingsFileResult(resultCode, resultData)
+            DELETE_FILE_SDK_30_HANDLER -> funAfterSdk30Action?.invoke(isOk)
+            RECOVERABLE_SECURITY_HANDLER -> {
+                funRecoverableSecurity?.invoke(isOk)
+                funRecoverableSecurity = null
+            }
+
+            UPDATE_FILE_SDK_30_HANDLER -> funAfterUpdate30File?.invoke(isOk)
+            MANAGE_MEDIA_RC -> funAfterManageMediaPermission?.invoke()
+            TRASH_FILE_SDK_30_HANDLER -> funAfterTrash30File?.invoke(isOk)
+        }
+    }
+
+    private fun hasResultUri(resultCode: Int, resultData: Intent?) =
+        resultCode == RESULT_OK && resultData != null && resultData.data != null
+
+    private fun takePersistableTreePermission(treeUri: Uri) {
+        val takeFlags =
+            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        applicationContext.contentResolver.takePersistableUriPermission(treeUri, takeFlags)
+    }
+
+    private fun finishSdk30Action(success: Boolean) {
+        if (success) {
+            val funAfter = funAfterSdk30Action
+            funAfterSdk30Action = null
+            funAfter?.invoke(true)
+        } else {
+            funAfterSdk30Action?.invoke(false)
+        }
+    }
+
+    private fun onCreateDocumentSdk30Result(resultCode: Int, resultData: Intent?) {
+        if (!hasResultUri(resultCode, resultData)) {
+            finishSdk30Action(false)
+            return
+        }
+
+        val treeUri = resultData!!.data!!
+        if (treeUri != buildDocumentUriSdk30(checkedDocumentPath)) {
+            toast(getString(R.string.wrong_folder_selected, checkedDocumentPath))
+            return
+        }
+
+        takePersistableTreePermission(treeUri)
+        finishSdk30Action(true)
+    }
+
+    private fun onOpenDocumentTreeSdk30Result(resultCode: Int, resultData: Intent?) {
+        if (!hasResultUri(resultCode, resultData)) {
+            finishSdk30Action(false)
+            return
+        }
+
+        val treeUri = resultData!!.data!!
+        if (treeUri != createFirstParentTreeUri(checkedDocumentPath)) {
+            val level = getFirstParentLevel(checkedDocumentPath)
+            val firstParentPath = checkedDocumentPath.getFirstParentPath(this, level)
+            toast(getString(R.string.wrong_folder_selected, humanizePath(firstParentPath)))
+            return
+        }
+
+        takePersistableTreePermission(treeUri)
+        finishSdk30Action(true)
+    }
+
+    private fun onAndroidDataOrObbTreeResult(requestCode: Int, resultCode: Int, resultData: Intent?) {
+        if (!hasResultUri(resultCode, resultData)) {
+            funAfterSAFPermission?.invoke(false)
+            return
+        }
+
+        val treeUri = resultData!!.data!!
+        if (!isProperAndroidRoot(checkedDocumentPath, treeUri)) {
+            toast(
+                getString(
+                    R.string.wrong_folder_selected,
+                    createAndroidDataOrObbPath(checkedDocumentPath)
+                )
+            )
+            Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
+                if (isRPlus()) {
+                    putExtra(
+                        DocumentsContract.EXTRA_INITIAL_URI,
+                        createAndroidDataOrObbUri(checkedDocumentPath)
+                    )
+                }
+                relaunchTreePicker(this, requestCode)
+            }
+            return
+        }
+
+        if (resultData.dataString == baseConfig.OTGTreeUri || resultData.dataString == baseConfig.sdTreeUri) {
+            val pathToSelect = createAndroidDataOrObbPath(checkedDocumentPath)
+            toast(getString(R.string.wrong_folder_selected, pathToSelect))
+            return
+        }
+
+        storeAndroidTreeUri(checkedDocumentPath, treeUri.toString())
+        takePersistableTreePermission(treeUri)
+        funAfterSAFPermission?.invoke(true)
+        funAfterSAFPermission = null
+    }
+
+    private fun relaunchTreePicker(intent: Intent, requestCode: Int) {
+        try {
+            launchForResult(intent, requestCode)
+        } catch (e: Exception) {
+            showErrorToast(e)
+        }
+    }
+
+    /** Partition aus dem geprueften Pfad passt zur gewaehlten Wurzel (gleiche Logik fuer SD und OTG). */
+    private fun isProperPartition(dataString: String?): Boolean {
         val partition = try {
             checkedDocumentPath.substring(9, 18)
         } catch (e: Exception) {
@@ -545,174 +669,67 @@ abstract class BaseSimpleActivity : EdgeToEdgeActivity() {
         }
 
         val sdOtgPattern = Pattern.compile(SD_OTG_SHORT)
-        if (requestCode == CREATE_DOCUMENT_SDK_30) {
-            if (resultCode == RESULT_OK && resultData != null && resultData.data != null) {
+        return partition.isEmpty() || !sdOtgPattern.matcher(partition)
+            .matches() || (sdOtgPattern.matcher(partition)
+            .matches() && dataString!!.contains(partition))
+    }
 
-                val treeUri = resultData.data
-                val checkedUri = buildDocumentUriSdk30(checkedDocumentPath)
+    private fun onSdTreeResult(requestCode: Int, resultCode: Int, resultData: Intent?) {
+        if (!hasResultUri(resultCode, resultData)) {
+            funAfterSAFPermission?.invoke(false)
+            return
+        }
 
-                if (treeUri != checkedUri) {
-                    toast(getString(R.string.wrong_folder_selected, checkedDocumentPath))
-                    return
-                }
+        if (!isProperSDRootFolder(resultData!!.data!!) || !isProperPartition(resultData.dataString)) {
+            toast(R.string.wrong_root_selected)
+            relaunchTreePicker(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), requestCode)
+            return
+        }
 
-                val takeFlags =
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                applicationContext.contentResolver.takePersistableUriPermission(treeUri, takeFlags)
-                val funAfter = funAfterSdk30Action
-                funAfterSdk30Action = null
-                funAfter?.invoke(true)
-            } else {
-                funAfterSdk30Action?.invoke(false)
-            }
+        if (resultData.dataString == baseConfig.OTGTreeUri) {
+            toast(R.string.sd_card_usb_same)
+            return
+        }
 
-        } else if (requestCode == OPEN_DOCUMENT_TREE_FOR_SDK_30) {
-            if (resultCode == RESULT_OK && resultData != null && resultData.data != null) {
-                val treeUri = resultData.data
-                val checkedUri = createFirstParentTreeUri(checkedDocumentPath)
+        saveTreeUri(resultData)
+        funAfterSAFPermission?.invoke(true)
+        funAfterSAFPermission = null
+    }
 
-                if (treeUri != checkedUri) {
-                    val level = getFirstParentLevel(checkedDocumentPath)
-                    val firstParentPath = checkedDocumentPath.getFirstParentPath(this, level)
-                    toast(getString(R.string.wrong_folder_selected, humanizePath(firstParentPath)))
-                    return
-                }
+    private fun onOtgTreeResult(requestCode: Int, resultCode: Int, resultData: Intent?) {
+        if (!hasResultUri(resultCode, resultData)) {
+            funAfterSAFPermission?.invoke(false)
+            return
+        }
 
-                val takeFlags =
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                applicationContext.contentResolver.takePersistableUriPermission(treeUri, takeFlags)
-                val funAfter = funAfterSdk30Action
-                funAfterSdk30Action = null
-                funAfter?.invoke(true)
-            } else {
-                funAfterSdk30Action?.invoke(false)
-            }
+        if (!isProperOTGRootFolder(resultData!!.data!!) || !isProperPartition(resultData.dataString)) {
+            toast(R.string.wrong_root_selected_usb)
+            relaunchTreePicker(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), requestCode)
+            return
+        }
 
-        } else if (requestCode == OPEN_DOCUMENT_TREE_FOR_ANDROID_DATA_OR_OBB) {
-            if (resultCode == RESULT_OK && resultData != null && resultData.data != null) {
-                if (isProperAndroidRoot(checkedDocumentPath, resultData.data!!)) {
-                    if (resultData.dataString == baseConfig.OTGTreeUri || resultData.dataString == baseConfig.sdTreeUri) {
-                        val pathToSelect = createAndroidDataOrObbPath(checkedDocumentPath)
-                        toast(getString(R.string.wrong_folder_selected, pathToSelect))
-                        return
-                    }
+        if (resultData.dataString == baseConfig.sdTreeUri) {
+            funAfterSAFPermission?.invoke(false)
+            toast(R.string.sd_card_usb_same)
+            return
+        }
 
-                    val treeUri = resultData.data
-                    storeAndroidTreeUri(checkedDocumentPath, treeUri.toString())
+        baseConfig.OTGTreeUri = resultData.dataString!!
+        baseConfig.OTGPartition =
+            baseConfig.OTGTreeUri.removeSuffix("%3A").substringAfterLast('/')
+                .trimEnd('/')
+        updateOTGPathFromPartition()
 
-                    val takeFlags =
-                        Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                    applicationContext.contentResolver.takePersistableUriPermission(
-                        treeUri!!,
-                        takeFlags
-                    )
-                    funAfterSAFPermission?.invoke(true)
-                    funAfterSAFPermission = null
-                } else {
-                    toast(
-                        getString(
-                            R.string.wrong_folder_selected,
-                            createAndroidDataOrObbPath(checkedDocumentPath)
-                        )
-                    )
-                    Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
-                        if (isRPlus()) {
-                            putExtra(
-                                DocumentsContract.EXTRA_INITIAL_URI,
-                                createAndroidDataOrObbUri(checkedDocumentPath)
-                            )
-                        }
+        takePersistableTreePermission(resultData.data!!)
 
-                        try {
-                            launchForResult(this, requestCode)
-                        } catch (e: Exception) {
-                            showErrorToast(e)
-                        }
-                    }
-                }
-            } else {
-                funAfterSAFPermission?.invoke(false)
-            }
-        } else if (requestCode == OPEN_DOCUMENT_TREE_SD) {
-            if (resultCode == RESULT_OK && resultData != null && resultData.data != null) {
-                val isProperPartition = partition.isEmpty() || !sdOtgPattern.matcher(partition)
-                    .matches() || (sdOtgPattern.matcher(partition)
-                    .matches() && resultData.dataString!!.contains(partition))
-                if (isProperSDRootFolder(resultData.data!!) && isProperPartition) {
-                    if (resultData.dataString == baseConfig.OTGTreeUri) {
-                        toast(R.string.sd_card_usb_same)
-                        return
-                    }
+        funAfterSAFPermission?.invoke(true)
+        funAfterSAFPermission = null
+    }
 
-                    saveTreeUri(resultData)
-                    funAfterSAFPermission?.invoke(true)
-                    funAfterSAFPermission = null
-                } else {
-                    toast(R.string.wrong_root_selected)
-                    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
-
-                    try {
-                        launchForResult(intent, requestCode)
-                    } catch (e: Exception) {
-                        showErrorToast(e)
-                    }
-                }
-            } else {
-                funAfterSAFPermission?.invoke(false)
-            }
-        } else if (requestCode == OPEN_DOCUMENT_TREE_OTG) {
-            if (resultCode == RESULT_OK && resultData != null && resultData.data != null) {
-                val isProperPartition = partition.isEmpty() || !sdOtgPattern.matcher(partition)
-                    .matches() || (sdOtgPattern.matcher(partition)
-                    .matches() && resultData.dataString!!.contains(partition))
-                if (isProperOTGRootFolder(resultData.data!!) && isProperPartition) {
-                    if (resultData.dataString == baseConfig.sdTreeUri) {
-                        funAfterSAFPermission?.invoke(false)
-                        toast(R.string.sd_card_usb_same)
-                        return
-                    }
-                    baseConfig.OTGTreeUri = resultData.dataString!!
-                    baseConfig.OTGPartition =
-                        baseConfig.OTGTreeUri.removeSuffix("%3A").substringAfterLast('/')
-                            .trimEnd('/')
-                    updateOTGPathFromPartition()
-
-                    val takeFlags =
-                        Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                    applicationContext.contentResolver.takePersistableUriPermission(
-                        resultData.data!!,
-                        takeFlags
-                    )
-
-                    funAfterSAFPermission?.invoke(true)
-                    funAfterSAFPermission = null
-                } else {
-                    toast(R.string.wrong_root_selected_usb)
-                    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
-
-                    try {
-                        launchForResult(intent, requestCode)
-                    } catch (e: Exception) {
-                        showErrorToast(e)
-                    }
-                }
-            } else {
-                funAfterSAFPermission?.invoke(false)
-            }
-        } else if (requestCode == SELECT_EXPORT_SETTINGS_FILE_INTENT && resultCode == RESULT_OK && resultData != null && resultData.data != null) {
-            val outputStream = contentResolver.openOutputStream(resultData.data!!)
+    private fun onExportSettingsFileResult(resultCode: Int, resultData: Intent?) {
+        if (hasResultUri(resultCode, resultData)) {
+            val outputStream = contentResolver.openOutputStream(resultData!!.data!!)
             exportSettingsTo(outputStream, configItemsToExport)
-        } else if (requestCode == DELETE_FILE_SDK_30_HANDLER) {
-            funAfterSdk30Action?.invoke(resultCode == RESULT_OK)
-        } else if (requestCode == RECOVERABLE_SECURITY_HANDLER) {
-            funRecoverableSecurity?.invoke(resultCode == RESULT_OK)
-            funRecoverableSecurity = null
-        } else if (requestCode == UPDATE_FILE_SDK_30_HANDLER) {
-            funAfterUpdate30File?.invoke(resultCode == RESULT_OK)
-        } else if (requestCode == MANAGE_MEDIA_RC) {
-            funAfterManageMediaPermission?.invoke()
-        } else if (requestCode == TRASH_FILE_SDK_30_HANDLER) {
-            funAfterTrash30File?.invoke(resultCode == RESULT_OK)
         }
     }
 
