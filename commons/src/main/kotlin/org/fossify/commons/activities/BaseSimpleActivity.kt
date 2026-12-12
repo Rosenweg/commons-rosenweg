@@ -9,6 +9,7 @@ import android.app.role.RoleManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.IntentSender
 import android.content.res.Configuration
 import android.graphics.BitmapFactory
 import android.graphics.Color
@@ -32,6 +33,10 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.addCallback
+import androidx.activity.result.ActivityResult
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
 import androidx.core.app.ActivityCompat
 import androidx.core.net.toUri
@@ -121,6 +126,8 @@ import org.fossify.commons.helpers.PERMISSION_READ_MEDIA_VISUAL_USER_SELECTED
 import org.fossify.commons.helpers.REQUEST_APP_UNLOCK
 import org.fossify.commons.helpers.REQUEST_CODE_SET_DEFAULT_CALLER_ID
 import org.fossify.commons.helpers.REQUEST_CODE_SET_DEFAULT_DIALER
+import org.fossify.commons.helpers.REQUEST_EDIT_IMAGE
+import org.fossify.commons.helpers.REQUEST_SET_AS
 import org.fossify.commons.helpers.SD_OTG_SHORT
 import org.fossify.commons.helpers.SELECT_EXPORT_SETTINGS_FILE_INTENT
 import org.fossify.commons.helpers.SHOW_FAQ_BEFORE_MAIL
@@ -150,6 +157,47 @@ abstract class BaseSimpleActivity : EdgeToEdgeActivity() {
     private lateinit var backCallback: OnBackPressedCallback
     private var useBinaryStorageUnits = false
 
+    // Activity Result API (statt startActivityForResult/onActivityResult, deprecated):
+    // Launcher muessen vor STARTED registriert sein, darum als Felder. Je Anfrage-Art der
+    // Commons ein eigener Launcher (ueberlebt auch Prozess-Neustart sauber); Anfragen mit
+    // anderen requestCodes (aus den Apps) laufen ueber einen allgemeinen Launcher, dessen
+    // offener requestCode im Instanz-Zustand gesichert wird. Alle Ergebnisse landen in
+    // onActivityResultReceived(requestCode, resultCode, resultData).
+    private var pendingActivityRequestCode = NO_PENDING_REQUEST
+    private var pendingIntentSenderRequestCode = NO_PENDING_REQUEST
+
+    private val activityResultLaunchers: Map<Int, ActivityResultLauncher<Intent>> =
+        COMMONS_ACTIVITY_REQUEST_CODES.associateWith { requestCode ->
+            registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+                deliverResult(requestCode, result)
+            }
+        }
+
+    private val intentSenderResultLaunchers: Map<Int, ActivityResultLauncher<IntentSenderRequest>> =
+        COMMONS_INTENT_SENDER_REQUEST_CODES.associateWith { requestCode ->
+            registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+                deliverResult(requestCode, result)
+            }
+        }
+
+    private val genericActivityResultLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            val requestCode = pendingActivityRequestCode
+            pendingActivityRequestCode = NO_PENDING_REQUEST
+            if (requestCode != NO_PENDING_REQUEST) {
+                deliverResult(requestCode, result)
+            }
+        }
+
+    private val genericIntentSenderResultLauncher =
+        registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+            val requestCode = pendingIntentSenderRequestCode
+            pendingIntentSenderRequestCode = NO_PENDING_REQUEST
+            if (requestCode != NO_PENDING_REQUEST) {
+                deliverResult(requestCode, result)
+            }
+        }
+
     companion object {
         private const val GENERIC_PERM_HANDLER = 100
         private const val DELETE_FILE_SDK_30_HANDLER = 300
@@ -157,6 +205,34 @@ abstract class BaseSimpleActivity : EdgeToEdgeActivity() {
         private const val UPDATE_FILE_SDK_30_HANDLER = 302
         private const val MANAGE_MEDIA_RC = 303
         private const val TRASH_FILE_SDK_30_HANDLER = 304
+
+        private const val NO_PENDING_REQUEST = Int.MIN_VALUE
+        private const val STATE_PENDING_ACTIVITY_REQUEST = "rosenweg.pending_activity_request"
+        private const val STATE_PENDING_INTENT_SENDER_REQUEST = "rosenweg.pending_intent_sender_request"
+
+        /** requestCodes der Commons mit eigenem Launcher (Intents). */
+        private val COMMONS_ACTIVITY_REQUEST_CODES = listOf(
+            OPEN_DOCUMENT_TREE_FOR_ANDROID_DATA_OR_OBB,
+            OPEN_DOCUMENT_TREE_OTG,
+            OPEN_DOCUMENT_TREE_SD,
+            OPEN_DOCUMENT_TREE_FOR_SDK_30,
+            REQUEST_SET_AS,
+            REQUEST_EDIT_IMAGE,
+            SELECT_EXPORT_SETTINGS_FILE_INTENT,
+            REQUEST_CODE_SET_DEFAULT_DIALER,
+            CREATE_DOCUMENT_SDK_30,
+            REQUEST_CODE_SET_DEFAULT_CALLER_ID,
+            REQUEST_APP_UNLOCK,
+            MANAGE_MEDIA_RC,
+        )
+
+        /** requestCodes der Commons mit eigenem Launcher (IntentSender, MediaStore-Anfragen). */
+        private val COMMONS_INTENT_SENDER_REQUEST_CODES = listOf(
+            DELETE_FILE_SDK_30_HANDLER,
+            RECOVERABLE_SECURITY_HANDLER,
+            UPDATE_FILE_SDK_30_HANDLER,
+            TRASH_FILE_SDK_30_HANDLER,
+        )
 
         var funAfterSAFPermission: ((success: Boolean) -> Unit)? = null
         var funAfterSdk30Action: ((success: Boolean) -> Unit)? = null
@@ -194,6 +270,12 @@ abstract class BaseSimpleActivity : EdgeToEdgeActivity() {
 
         installFontInflaterFactory()
         super.onCreate(savedInstanceState)
+        if (savedInstanceState != null) {
+            pendingActivityRequestCode =
+                savedInstanceState.getInt(STATE_PENDING_ACTIVITY_REQUEST, NO_PENDING_REQUEST)
+            pendingIntentSenderRequestCode =
+                savedInstanceState.getInt(STATE_PENDING_INTENT_SENDER_REQUEST, NO_PENDING_REQUEST)
+        }
         useBinaryStorageUnits = baseConfig.useBinaryStorageUnits
         WindowCompat.enableEdgeToEdge(window)
         registerBackPressedCallback()
@@ -238,6 +320,12 @@ abstract class BaseSimpleActivity : EdgeToEdgeActivity() {
 
         updateRecentsAppIcon()
         maybeLaunchAppUnlockActivity(requestCode = REQUEST_APP_UNLOCK)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_PENDING_ACTIVITY_REQUEST, pendingActivityRequestCode)
+        outState.putInt(STATE_PENDING_INTENT_SENDER_REQUEST, pendingIntentSenderRequestCode)
     }
 
     override fun onDestroy() {
@@ -389,8 +477,191 @@ abstract class BaseSimpleActivity : EdgeToEdgeActivity() {
         return 0
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, resultData: Intent?) {
-        super.onActivityResult(requestCode, resultCode, resultData)
+    /**
+     * Startet [intent] ueber die Activity Result API; das Ergebnis kommt in
+     * [onActivityResultReceived] mit demselben [requestCode] an. Ersatz fuer das deprecated
+     * `launchForResult(intent, requestCode)`. Wirft wie bisher z. B.
+     * [ActivityNotFoundException], wenn keine passende App da ist.
+     */
+    fun launchForResult(intent: Intent, requestCode: Int) {
+        val launcher = activityResultLaunchers[requestCode]
+        if (launcher != null) {
+            launcher.launch(intent)
+        } else {
+            pendingActivityRequestCode = requestCode
+            try {
+                genericActivityResultLauncher.launch(intent)
+            } catch (e: Exception) {
+                pendingActivityRequestCode = NO_PENDING_REQUEST
+                throw e
+            }
+        }
+    }
+
+    /**
+     * Startet [intentSender] ueber die Activity Result API; das Ergebnis kommt in
+     * [onActivityResultReceived] an. Ersatz fuer das deprecated `startIntentSenderForResult`.
+     */
+    fun launchIntentSenderForResult(
+        intentSender: IntentSender,
+        requestCode: Int,
+        fillInIntent: Intent? = null,
+        flagsMask: Int = 0,
+        flagsValues: Int = 0,
+    ) {
+        val request = IntentSenderRequest.Builder(intentSender)
+            .setFillInIntent(fillInIntent)
+            .setFlags(flagsValues, flagsMask)
+            .build()
+        val launcher = intentSenderResultLaunchers[requestCode]
+        if (launcher != null) {
+            launcher.launch(request)
+        } else {
+            pendingIntentSenderRequestCode = requestCode
+            try {
+                genericIntentSenderResultLauncher.launch(request)
+            } catch (e: Exception) {
+                pendingIntentSenderRequestCode = NO_PENDING_REQUEST
+                throw e
+            }
+        }
+    }
+
+    private fun deliverResult(requestCode: Int, result: ActivityResult) {
+        onActivityResultReceived(requestCode, result.resultCode, result.data)
+    }
+
+    /**
+     * Ergebnis einer mit [launchForResult] / [launchIntentSenderForResult] gestarteten Anfrage
+     * (auch aller Commons-Anfragen wie REQUEST_EDIT_IMAGE, REQUEST_SET_AS,
+     * REQUEST_CODE_SET_DEFAULT_DIALER oder SelectAlarmSoundDialog). Ersatz fuer das deprecated
+     * `onActivityResult`: Apps ueberschreiben diese Methode und rufen `super` auf.
+     */
+    open fun onActivityResultReceived(requestCode: Int, resultCode: Int, resultData: Intent?) {
+        val isOk = resultCode == RESULT_OK
+        when (requestCode) {
+            CREATE_DOCUMENT_SDK_30 -> onCreateDocumentSdk30Result(resultCode, resultData)
+            OPEN_DOCUMENT_TREE_FOR_SDK_30 -> onOpenDocumentTreeSdk30Result(resultCode, resultData)
+
+            OPEN_DOCUMENT_TREE_FOR_ANDROID_DATA_OR_OBB ->
+                onAndroidDataOrObbTreeResult(requestCode, resultCode, resultData)
+
+            OPEN_DOCUMENT_TREE_SD -> onSdTreeResult(requestCode, resultCode, resultData)
+            OPEN_DOCUMENT_TREE_OTG -> onOtgTreeResult(requestCode, resultCode, resultData)
+            SELECT_EXPORT_SETTINGS_FILE_INTENT -> onExportSettingsFileResult(resultCode, resultData)
+            DELETE_FILE_SDK_30_HANDLER -> funAfterSdk30Action?.invoke(isOk)
+            RECOVERABLE_SECURITY_HANDLER -> {
+                funRecoverableSecurity?.invoke(isOk)
+                funRecoverableSecurity = null
+            }
+
+            UPDATE_FILE_SDK_30_HANDLER -> funAfterUpdate30File?.invoke(isOk)
+            MANAGE_MEDIA_RC -> funAfterManageMediaPermission?.invoke()
+            TRASH_FILE_SDK_30_HANDLER -> funAfterTrash30File?.invoke(isOk)
+        }
+    }
+
+    private fun hasResultUri(resultCode: Int, resultData: Intent?) =
+        resultCode == RESULT_OK && resultData != null && resultData.data != null
+
+    private fun takePersistableTreePermission(treeUri: Uri) {
+        val takeFlags =
+            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        applicationContext.contentResolver.takePersistableUriPermission(treeUri, takeFlags)
+    }
+
+    private fun finishSdk30Action(success: Boolean) {
+        if (success) {
+            val funAfter = funAfterSdk30Action
+            funAfterSdk30Action = null
+            funAfter?.invoke(true)
+        } else {
+            funAfterSdk30Action?.invoke(false)
+        }
+    }
+
+    private fun onCreateDocumentSdk30Result(resultCode: Int, resultData: Intent?) {
+        if (!hasResultUri(resultCode, resultData)) {
+            finishSdk30Action(false)
+            return
+        }
+
+        val treeUri = resultData!!.data!!
+        if (treeUri != buildDocumentUriSdk30(checkedDocumentPath)) {
+            toast(getString(R.string.wrong_folder_selected, checkedDocumentPath))
+            return
+        }
+
+        takePersistableTreePermission(treeUri)
+        finishSdk30Action(true)
+    }
+
+    private fun onOpenDocumentTreeSdk30Result(resultCode: Int, resultData: Intent?) {
+        if (!hasResultUri(resultCode, resultData)) {
+            finishSdk30Action(false)
+            return
+        }
+
+        val treeUri = resultData!!.data!!
+        if (treeUri != createFirstParentTreeUri(checkedDocumentPath)) {
+            val level = getFirstParentLevel(checkedDocumentPath)
+            val firstParentPath = checkedDocumentPath.getFirstParentPath(this, level)
+            toast(getString(R.string.wrong_folder_selected, humanizePath(firstParentPath)))
+            return
+        }
+
+        takePersistableTreePermission(treeUri)
+        finishSdk30Action(true)
+    }
+
+    private fun onAndroidDataOrObbTreeResult(requestCode: Int, resultCode: Int, resultData: Intent?) {
+        if (!hasResultUri(resultCode, resultData)) {
+            funAfterSAFPermission?.invoke(false)
+            return
+        }
+
+        val treeUri = resultData!!.data!!
+        if (!isProperAndroidRoot(checkedDocumentPath, treeUri)) {
+            toast(
+                getString(
+                    R.string.wrong_folder_selected,
+                    createAndroidDataOrObbPath(checkedDocumentPath)
+                )
+            )
+            Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
+                if (isRPlus()) {
+                    putExtra(
+                        DocumentsContract.EXTRA_INITIAL_URI,
+                        createAndroidDataOrObbUri(checkedDocumentPath)
+                    )
+                }
+                relaunchTreePicker(this, requestCode)
+            }
+            return
+        }
+
+        if (resultData.dataString == baseConfig.OTGTreeUri || resultData.dataString == baseConfig.sdTreeUri) {
+            val pathToSelect = createAndroidDataOrObbPath(checkedDocumentPath)
+            toast(getString(R.string.wrong_folder_selected, pathToSelect))
+            return
+        }
+
+        storeAndroidTreeUri(checkedDocumentPath, treeUri.toString())
+        takePersistableTreePermission(treeUri)
+        funAfterSAFPermission?.invoke(true)
+        funAfterSAFPermission = null
+    }
+
+    private fun relaunchTreePicker(intent: Intent, requestCode: Int) {
+        try {
+            launchForResult(intent, requestCode)
+        } catch (e: Exception) {
+            showErrorToast(e)
+        }
+    }
+
+    /** Partition aus dem geprueften Pfad passt zur gewaehlten Wurzel (gleiche Logik fuer SD und OTG). */
+    private fun isProperPartition(dataString: String?): Boolean {
         val partition = try {
             checkedDocumentPath.substring(9, 18)
         } catch (e: Exception) {
@@ -398,174 +669,67 @@ abstract class BaseSimpleActivity : EdgeToEdgeActivity() {
         }
 
         val sdOtgPattern = Pattern.compile(SD_OTG_SHORT)
-        if (requestCode == CREATE_DOCUMENT_SDK_30) {
-            if (resultCode == RESULT_OK && resultData != null && resultData.data != null) {
+        return partition.isEmpty() || !sdOtgPattern.matcher(partition)
+            .matches() || (sdOtgPattern.matcher(partition)
+            .matches() && dataString!!.contains(partition))
+    }
 
-                val treeUri = resultData.data
-                val checkedUri = buildDocumentUriSdk30(checkedDocumentPath)
+    private fun onSdTreeResult(requestCode: Int, resultCode: Int, resultData: Intent?) {
+        if (!hasResultUri(resultCode, resultData)) {
+            funAfterSAFPermission?.invoke(false)
+            return
+        }
 
-                if (treeUri != checkedUri) {
-                    toast(getString(R.string.wrong_folder_selected, checkedDocumentPath))
-                    return
-                }
+        if (!isProperSDRootFolder(resultData!!.data!!) || !isProperPartition(resultData.dataString)) {
+            toast(R.string.wrong_root_selected)
+            relaunchTreePicker(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), requestCode)
+            return
+        }
 
-                val takeFlags =
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                applicationContext.contentResolver.takePersistableUriPermission(treeUri, takeFlags)
-                val funAfter = funAfterSdk30Action
-                funAfterSdk30Action = null
-                funAfter?.invoke(true)
-            } else {
-                funAfterSdk30Action?.invoke(false)
-            }
+        if (resultData.dataString == baseConfig.OTGTreeUri) {
+            toast(R.string.sd_card_usb_same)
+            return
+        }
 
-        } else if (requestCode == OPEN_DOCUMENT_TREE_FOR_SDK_30) {
-            if (resultCode == RESULT_OK && resultData != null && resultData.data != null) {
-                val treeUri = resultData.data
-                val checkedUri = createFirstParentTreeUri(checkedDocumentPath)
+        saveTreeUri(resultData)
+        funAfterSAFPermission?.invoke(true)
+        funAfterSAFPermission = null
+    }
 
-                if (treeUri != checkedUri) {
-                    val level = getFirstParentLevel(checkedDocumentPath)
-                    val firstParentPath = checkedDocumentPath.getFirstParentPath(this, level)
-                    toast(getString(R.string.wrong_folder_selected, humanizePath(firstParentPath)))
-                    return
-                }
+    private fun onOtgTreeResult(requestCode: Int, resultCode: Int, resultData: Intent?) {
+        if (!hasResultUri(resultCode, resultData)) {
+            funAfterSAFPermission?.invoke(false)
+            return
+        }
 
-                val takeFlags =
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                applicationContext.contentResolver.takePersistableUriPermission(treeUri, takeFlags)
-                val funAfter = funAfterSdk30Action
-                funAfterSdk30Action = null
-                funAfter?.invoke(true)
-            } else {
-                funAfterSdk30Action?.invoke(false)
-            }
+        if (!isProperOTGRootFolder(resultData!!.data!!) || !isProperPartition(resultData.dataString)) {
+            toast(R.string.wrong_root_selected_usb)
+            relaunchTreePicker(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), requestCode)
+            return
+        }
 
-        } else if (requestCode == OPEN_DOCUMENT_TREE_FOR_ANDROID_DATA_OR_OBB) {
-            if (resultCode == RESULT_OK && resultData != null && resultData.data != null) {
-                if (isProperAndroidRoot(checkedDocumentPath, resultData.data!!)) {
-                    if (resultData.dataString == baseConfig.OTGTreeUri || resultData.dataString == baseConfig.sdTreeUri) {
-                        val pathToSelect = createAndroidDataOrObbPath(checkedDocumentPath)
-                        toast(getString(R.string.wrong_folder_selected, pathToSelect))
-                        return
-                    }
+        if (resultData.dataString == baseConfig.sdTreeUri) {
+            funAfterSAFPermission?.invoke(false)
+            toast(R.string.sd_card_usb_same)
+            return
+        }
 
-                    val treeUri = resultData.data
-                    storeAndroidTreeUri(checkedDocumentPath, treeUri.toString())
+        baseConfig.OTGTreeUri = resultData.dataString!!
+        baseConfig.OTGPartition =
+            baseConfig.OTGTreeUri.removeSuffix("%3A").substringAfterLast('/')
+                .trimEnd('/')
+        updateOTGPathFromPartition()
 
-                    val takeFlags =
-                        Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                    applicationContext.contentResolver.takePersistableUriPermission(
-                        treeUri!!,
-                        takeFlags
-                    )
-                    funAfterSAFPermission?.invoke(true)
-                    funAfterSAFPermission = null
-                } else {
-                    toast(
-                        getString(
-                            R.string.wrong_folder_selected,
-                            createAndroidDataOrObbPath(checkedDocumentPath)
-                        )
-                    )
-                    Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
-                        if (isRPlus()) {
-                            putExtra(
-                                DocumentsContract.EXTRA_INITIAL_URI,
-                                createAndroidDataOrObbUri(checkedDocumentPath)
-                            )
-                        }
+        takePersistableTreePermission(resultData.data!!)
 
-                        try {
-                            startActivityForResult(this, requestCode)
-                        } catch (e: Exception) {
-                            showErrorToast(e)
-                        }
-                    }
-                }
-            } else {
-                funAfterSAFPermission?.invoke(false)
-            }
-        } else if (requestCode == OPEN_DOCUMENT_TREE_SD) {
-            if (resultCode == RESULT_OK && resultData != null && resultData.data != null) {
-                val isProperPartition = partition.isEmpty() || !sdOtgPattern.matcher(partition)
-                    .matches() || (sdOtgPattern.matcher(partition)
-                    .matches() && resultData.dataString!!.contains(partition))
-                if (isProperSDRootFolder(resultData.data!!) && isProperPartition) {
-                    if (resultData.dataString == baseConfig.OTGTreeUri) {
-                        toast(R.string.sd_card_usb_same)
-                        return
-                    }
+        funAfterSAFPermission?.invoke(true)
+        funAfterSAFPermission = null
+    }
 
-                    saveTreeUri(resultData)
-                    funAfterSAFPermission?.invoke(true)
-                    funAfterSAFPermission = null
-                } else {
-                    toast(R.string.wrong_root_selected)
-                    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
-
-                    try {
-                        startActivityForResult(intent, requestCode)
-                    } catch (e: Exception) {
-                        showErrorToast(e)
-                    }
-                }
-            } else {
-                funAfterSAFPermission?.invoke(false)
-            }
-        } else if (requestCode == OPEN_DOCUMENT_TREE_OTG) {
-            if (resultCode == RESULT_OK && resultData != null && resultData.data != null) {
-                val isProperPartition = partition.isEmpty() || !sdOtgPattern.matcher(partition)
-                    .matches() || (sdOtgPattern.matcher(partition)
-                    .matches() && resultData.dataString!!.contains(partition))
-                if (isProperOTGRootFolder(resultData.data!!) && isProperPartition) {
-                    if (resultData.dataString == baseConfig.sdTreeUri) {
-                        funAfterSAFPermission?.invoke(false)
-                        toast(R.string.sd_card_usb_same)
-                        return
-                    }
-                    baseConfig.OTGTreeUri = resultData.dataString!!
-                    baseConfig.OTGPartition =
-                        baseConfig.OTGTreeUri.removeSuffix("%3A").substringAfterLast('/')
-                            .trimEnd('/')
-                    updateOTGPathFromPartition()
-
-                    val takeFlags =
-                        Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                    applicationContext.contentResolver.takePersistableUriPermission(
-                        resultData.data!!,
-                        takeFlags
-                    )
-
-                    funAfterSAFPermission?.invoke(true)
-                    funAfterSAFPermission = null
-                } else {
-                    toast(R.string.wrong_root_selected_usb)
-                    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
-
-                    try {
-                        startActivityForResult(intent, requestCode)
-                    } catch (e: Exception) {
-                        showErrorToast(e)
-                    }
-                }
-            } else {
-                funAfterSAFPermission?.invoke(false)
-            }
-        } else if (requestCode == SELECT_EXPORT_SETTINGS_FILE_INTENT && resultCode == RESULT_OK && resultData != null && resultData.data != null) {
-            val outputStream = contentResolver.openOutputStream(resultData.data!!)
+    private fun onExportSettingsFileResult(resultCode: Int, resultData: Intent?) {
+        if (hasResultUri(resultCode, resultData)) {
+            val outputStream = contentResolver.openOutputStream(resultData!!.data!!)
             exportSettingsTo(outputStream, configItemsToExport)
-        } else if (requestCode == DELETE_FILE_SDK_30_HANDLER) {
-            funAfterSdk30Action?.invoke(resultCode == RESULT_OK)
-        } else if (requestCode == RECOVERABLE_SECURITY_HANDLER) {
-            funRecoverableSecurity?.invoke(resultCode == RESULT_OK)
-            funRecoverableSecurity = null
-        } else if (requestCode == UPDATE_FILE_SDK_30_HANDLER) {
-            funAfterUpdate30File?.invoke(resultCode == RESULT_OK)
-        } else if (requestCode == MANAGE_MEDIA_RC) {
-            funAfterManageMediaPermission?.invoke()
-        } else if (requestCode == TRASH_FILE_SDK_30_HANDLER) {
-            funAfterTrash30File?.invoke(resultCode == RESULT_OK)
         }
     }
 
@@ -778,14 +942,14 @@ abstract class BaseSimpleActivity : EdgeToEdgeActivity() {
         WritePermissionDialog(this, WritePermissionDialogMode.Otg) {
             Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
                 try {
-                    startActivityForResult(this, OPEN_DOCUMENT_TREE_OTG)
+                    launchForResult(this, OPEN_DOCUMENT_TREE_OTG)
                     return@apply
                 } catch (e: Exception) {
                     type = "*/*"
                 }
 
                 try {
-                    startActivityForResult(this, OPEN_DOCUMENT_TREE_OTG)
+                    launchForResult(this, OPEN_DOCUMENT_TREE_OTG)
                 } catch (e: ActivityNotFoundException) {
                     toast(R.string.system_service_disabled, Toast.LENGTH_LONG)
                 } catch (e: Exception) {
@@ -803,7 +967,7 @@ abstract class BaseSimpleActivity : EdgeToEdgeActivity() {
             try {
                 val deleteRequest =
                     MediaStore.createDeleteRequest(contentResolver, uris).intentSender
-                startIntentSenderForResult(deleteRequest, DELETE_FILE_SDK_30_HANDLER, null, 0, 0, 0)
+                launchIntentSenderForResult(deleteRequest, DELETE_FILE_SDK_30_HANDLER)
             } catch (e: Exception) {
                 showErrorToast(e)
             }
@@ -824,7 +988,7 @@ abstract class BaseSimpleActivity : EdgeToEdgeActivity() {
             try {
                 val trashRequest =
                     MediaStore.createTrashRequest(contentResolver, uris, toTrash).intentSender
-                startIntentSenderForResult(trashRequest, TRASH_FILE_SDK_30_HANDLER, null, 0, 0, 0)
+                launchIntentSenderForResult(trashRequest, TRASH_FILE_SDK_30_HANDLER)
             } catch (e: Exception) {
                 showErrorToast(e)
             }
@@ -843,7 +1007,7 @@ abstract class BaseSimpleActivity : EdgeToEdgeActivity() {
             funAfterUpdate30File = callback
             try {
                 val writeRequest = MediaStore.createWriteRequest(contentResolver, uris).intentSender
-                startIntentSenderForResult(writeRequest, UPDATE_FILE_SDK_30_HANDLER, null, 0, 0, 0)
+                launchIntentSenderForResult(writeRequest, UPDATE_FILE_SDK_30_HANDLER)
             } catch (e: Exception) {
                 showErrorToast(e)
             }
@@ -862,14 +1026,7 @@ abstract class BaseSimpleActivity : EdgeToEdgeActivity() {
                 val recoverableSecurityException =
                     securityException as? RecoverableSecurityException ?: throw securityException
                 val intentSender = recoverableSecurityException.userAction.actionIntent.intentSender
-                startIntentSenderForResult(
-                    intent = intentSender,
-                    requestCode = RECOVERABLE_SECURITY_HANDLER,
-                    fillInIntent = null,
-                    flagsMask = 0,
-                    flagsValues = 0,
-                    extraFlags = 0
-                )
+                launchIntentSenderForResult(intentSender, RECOVERABLE_SECURITY_HANDLER)
             } else {
                 callback(false)
             }
@@ -881,7 +1038,7 @@ abstract class BaseSimpleActivity : EdgeToEdgeActivity() {
         Intent(Settings.ACTION_REQUEST_MANAGE_MEDIA).apply {
             data = "package:$packageName".toUri()
             try {
-                startActivityForResult(this, MANAGE_MEDIA_RC)
+                launchForResult(this, MANAGE_MEDIA_RC)
             } catch (e: Exception) {
                 showErrorToast(e)
             }
@@ -1295,7 +1452,7 @@ abstract class BaseSimpleActivity : EdgeToEdgeActivity() {
                 addCategory(Intent.CATEGORY_OPENABLE)
 
                 try {
-                    startActivityForResult(this, SELECT_EXPORT_SETTINGS_FILE_INTENT)
+                    launchForResult(this, SELECT_EXPORT_SETTINGS_FILE_INTENT)
                 } catch (e: ActivityNotFoundException) {
                     toast(R.string.system_service_disabled, Toast.LENGTH_LONG)
                 } catch (e: Exception) {
@@ -1339,14 +1496,14 @@ abstract class BaseSimpleActivity : EdgeToEdgeActivity() {
                 && !roleManager.isRoleHeld(RoleManager.ROLE_DIALER)
             ) {
                 val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_DIALER)
-                startActivityForResult(intent, REQUEST_CODE_SET_DEFAULT_DIALER)
+                launchForResult(intent, REQUEST_CODE_SET_DEFAULT_DIALER)
             }
         } else {
             Intent(TelecomManager.ACTION_CHANGE_DEFAULT_DIALER)
                 .putExtra(TelecomManager.EXTRA_CHANGE_DEFAULT_DIALER_PACKAGE_NAME, packageName)
                 .apply {
                     try {
-                        startActivityForResult(this, REQUEST_CODE_SET_DEFAULT_DIALER)
+                        launchForResult(this, REQUEST_CODE_SET_DEFAULT_DIALER)
                     } catch (e: ActivityNotFoundException) {
                         toast(R.string.no_app_found)
                     } catch (e: Exception) {
@@ -1364,7 +1521,7 @@ abstract class BaseSimpleActivity : EdgeToEdgeActivity() {
             && !roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)
         ) {
             val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING)
-            startActivityForResult(intent, REQUEST_CODE_SET_DEFAULT_CALLER_ID)
+            launchForResult(intent, REQUEST_CODE_SET_DEFAULT_CALLER_ID)
         }
     }
 }

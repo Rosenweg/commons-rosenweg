@@ -58,7 +58,6 @@
     <ID>CyclomaticComplexMethod:Activity.kt$fun BaseSimpleActivity.renameFile( oldPath: String, newPath: String, isRenamingMultipleFiles: Boolean, callback: ((success: Boolean, android30RenameFormat: Android30RenameFormat) -&gt; Unit)? = null )</ID>
     <ID>CyclomaticComplexMethod:Activity.kt$private fun BaseSimpleActivity.renameCasually( oldPath: String, newPath: String, isRenamingMultipleFiles: Boolean, callback: ((success: Boolean, android30RenameFormat: Android30RenameFormat) -&gt; Unit)? )</ID>
     <ID>CyclomaticComplexMethod:BaseSimpleActivity.kt$BaseSimpleActivity$fun copyMoveFilesTo( fileDirItems: ArrayList&lt;FileDirItem&gt;, source: String, destination: String, isCopyOperation: Boolean, copyPhotoVideoOnly: Boolean, copyHidden: Boolean, callback: (destinationPath: String) -&gt; Unit, )</ID>
-    <ID>CyclomaticComplexMethod:BaseSimpleActivity.kt$BaseSimpleActivity$override fun onActivityResult(requestCode: Int, resultCode: Int, resultData: Intent?)</ID>
     <ID>CyclomaticComplexMethod:ColorPickerDialog.kt$private fun DialogColorPickerBinding.init( color: Int, backgroundColor: Int, recentColors: List&lt;Int&gt;, hsv: Hsv, currentColorCallback: ((color: Int) -&gt; Unit) )</ID>
     <ID>CyclomaticComplexMethod:Contact.kt$Contact$private fun compareUsingStrings(firstString: String, secondString: String, other: Contact): Int</ID>
     <ID>CyclomaticComplexMethod:ContactsHelper.kt$ContactsHelper$fun insertContact(contact: Contact): Boolean</ID>
@@ -127,7 +126,6 @@
     <ID>LongMethod:Activity-themes.kt$fun Activity.getThemeId(color: Int = baseConfig.primaryColor, showTransparentTop: Boolean = false)</ID>
     <ID>LongMethod:Activity.kt$private fun BaseSimpleActivity.renameCasually( oldPath: String, newPath: String, isRenamingMultipleFiles: Boolean, callback: ((success: Boolean, android30RenameFormat: Android30RenameFormat) -&gt; Unit)? )</ID>
     <ID>LongMethod:BaseSimpleActivity.kt$BaseSimpleActivity$fun copyMoveFilesTo( fileDirItems: ArrayList&lt;FileDirItem&gt;, source: String, destination: String, isCopyOperation: Boolean, copyPhotoVideoOnly: Boolean, copyHidden: Boolean, callback: (destinationPath: String) -&gt; Unit, )</ID>
-    <ID>LongMethod:BaseSimpleActivity.kt$BaseSimpleActivity$override fun onActivityResult(requestCode: Int, resultCode: Int, resultData: Intent?)</ID>
     <ID>LongMethod:ContactsHelper.kt$ContactsHelper$fun insertContact(contact: Contact): Boolean</ID>
     <ID>LongMethod:ContactsHelper.kt$ContactsHelper$fun updateContact(contact: Contact, photoUpdateStatus: Int): Boolean</ID>
     <ID>LongMethod:ContactsHelper.kt$ContactsHelper$private fun getDeviceContacts(contacts: SparseArray&lt;Contact&gt;, ignoredContactSources: HashSet&lt;String&gt;?, gettingDuplicates: Boolean)</ID>
@@ -1306,7 +1304,6 @@
     <ID>NestedBlockDepth:Activity.kt$fun Activity.setupDialogStuff( view: View, dialog: AlertDialog.Builder, titleId: Int = 0, titleText: String = "", cancelOnTouchOutside: Boolean = true, callback: ((alertDialog: AlertDialog) -&gt; Unit)? = null )</ID>
     <ID>NestedBlockDepth:Activity.kt$fun BaseSimpleActivity.deleteFileBg( fileDirItem: FileDirItem, allowDeleteFolder: Boolean = false, isDeletingMultipleFiles: Boolean, callback: ((wasSuccess: Boolean) -&gt; Unit)? = null, )</ID>
     <ID>NestedBlockDepth:AlphanumericComparator.kt$AlphanumericComparator$fun compare(string1: String, string2: String): Int</ID>
-    <ID>NestedBlockDepth:BaseSimpleActivity.kt$BaseSimpleActivity$override fun onActivityResult(requestCode: Int, resultCode: Int, resultData: Intent?)</ID>
     <ID>NestedBlockDepth:ContactsHelper.kt$ContactsHelper$private fun parseContactCursor(selection: String, selectionArgs: Array&lt;String&gt;): Contact?</ID>
     <ID>NestedBlockDepth:Context-storage.kt$@RequiresApi(Build.VERSION_CODES.O) fun Context.getAndroidSAFFileItems(path: String, shouldShowHidden: Boolean, getProperFileSize: Boolean = true, callback: (ArrayList&lt;FileDirItem&gt;) -&gt; Unit)</ID>
     <ID>NestedBlockDepth:Context-storage.kt$fun Context.getDirectChildrenCount(rootDocId: String, treeUri: Uri, documentId: String, shouldShowHidden: Boolean): Int</ID>
@@ -1341,7 +1338,6 @@
     <ID>PreviewAnnotationNaming:PreviewExtensions.kt$MyDevicesLightOnly$MyDevicesLightOnly</ID>
     <ID>PreviewPublic:DonationScreen.kt$PreviewDonationScreen</ID>
     <ID>PrintStackTrace:Activity.kt$e</ID>
-    <ID>ReturnCount:BaseSimpleActivity.kt$BaseSimpleActivity$override fun onActivityResult(requestCode: Int, resultCode: Int, resultData: Intent?)</ID>
     <ID>SerialVersionUIDInSerializableClass:Group.kt$Group : Serializable</ID>
     <ID>SpreadOperator:Context-storage.kt$(paths, *rawSecondaryStorages)</ID>
     <ID>SwallowedException:AboutActivity.kt$AboutActivity$e: ActivityNotFoundException</ID>
