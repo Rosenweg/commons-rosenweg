@@ -3,7 +3,6 @@ package org.fossify.commons.dialogs
 import android.app.Activity
 import android.view.LayoutInflater
 import androidx.appcompat.app.AlertDialog
-import androidx.biometric.auth.AuthPromptHost
 import androidx.fragment.app.FragmentActivity
 import org.fossify.commons.R
 import org.fossify.commons.adapters.PasswordTypesAdapter
@@ -33,7 +32,7 @@ class SecurityDialog(
                 requiredHash = requiredHash,
                 hashListener = this@SecurityDialog,
                 scrollView = dialogScrollview,
-                biometricPromptHost = AuthPromptHost(activity as FragmentActivity),
+                biometricPromptHost = activity as FragmentActivity,
                 showBiometricIdTab = activity.isBiometricAuthSupported(),
                 showBiometricAuthentication = showTabIndex == PROTECTION_FINGERPRINT && isRPlus()
             )

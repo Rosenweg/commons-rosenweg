@@ -33,10 +33,8 @@ import android.widget.EditText
 import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AlertDialog
+import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
-import androidx.biometric.auth.AuthPromptCallback
-import androidx.biometric.auth.AuthPromptHost
-import androidx.biometric.auth.Class2BiometricAuthPrompt
 import androidx.core.net.toUri
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.FragmentActivity
@@ -1431,29 +1429,36 @@ fun Activity.showBiometricPrompt(
     successCallback: ((String, Int) -> Unit)? = null,
     failureCallback: (() -> Unit)? = null
 ) {
-    Class2BiometricAuthPrompt.Builder(getText(R.string.authenticate), getText(R.string.cancel))
+    // Entspricht dem frueheren Class2BiometricAuthPrompt (biometric-ktx alpha): Klasse 2 (BIOMETRIC_WEAK),
+    // Abbrechen-Knopf, Bestaetigung erforderlich, Rueckrufe auf dem Hauptthread.
+    val promptInfo = BiometricPrompt.PromptInfo.Builder()
+        .setTitle(getText(R.string.authenticate))
+        .setNegativeButtonText(getText(R.string.cancel))
+        .setConfirmationRequired(true)
+        .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK)
         .build()
-        .startAuthentication(
-            AuthPromptHost(this as FragmentActivity),
-            object : AuthPromptCallback() {
-                override fun onAuthenticationSucceeded(activity: FragmentActivity?, result: BiometricPrompt.AuthenticationResult) {
-                    successCallback?.invoke("", PROTECTION_FINGERPRINT)
-                }
 
-                override fun onAuthenticationError(activity: FragmentActivity?, errorCode: Int, errString: CharSequence) {
-                    val isCanceledByUser = errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON || errorCode == BiometricPrompt.ERROR_USER_CANCELED
-                    if (!isCanceledByUser) {
-                        toast(errString.toString())
-                    }
-                    failureCallback?.invoke()
-                }
-
-                override fun onAuthenticationFailed(activity: FragmentActivity?) {
-                    toast(R.string.authentication_failed)
-                    failureCallback?.invoke()
-                }
+    BiometricPrompt(
+        this as FragmentActivity,
+        object : BiometricPrompt.AuthenticationCallback() {
+            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                successCallback?.invoke("", PROTECTION_FINGERPRINT)
             }
-        )
+
+            override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                val isCanceledByUser = errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON || errorCode == BiometricPrompt.ERROR_USER_CANCELED
+                if (!isCanceledByUser) {
+                    toast(errString.toString())
+                }
+                failureCallback?.invoke()
+            }
+
+            override fun onAuthenticationFailed() {
+                toast(R.string.authentication_failed)
+                failureCallback?.invoke()
+            }
+        }
+    ).authenticate(promptInfo)
 }
 
 fun Activity.handleHiddenFolderPasswordProtection(callback: () -> Unit) {
