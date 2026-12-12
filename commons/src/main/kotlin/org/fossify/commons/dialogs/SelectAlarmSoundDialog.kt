@@ -113,7 +113,7 @@ class SelectAlarmSoundDialog(
                 }
 
                 try {
-                    activity.startActivityForResult(intent, pickAudioIntentId)
+                    activity.launchForResult(intent, pickAudioIntentId)
                 } catch (e: ActivityNotFoundException) {
                     activity.toast(R.string.no_app_found)
                 }

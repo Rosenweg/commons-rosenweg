@@ -149,7 +149,7 @@ fun BaseSimpleActivity.isShowingSAFDialog(path: String): Boolean {
                     Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
                         putExtra(EXTRA_SHOW_ADVANCED, true)
                         try {
-                            startActivityForResult(this, OPEN_DOCUMENT_TREE_SD)
+                            launchForResult(this, OPEN_DOCUMENT_TREE_SD)
                             checkedDocumentPath = path
                             return@apply
                         } catch (e: Exception) {
@@ -157,7 +157,7 @@ fun BaseSimpleActivity.isShowingSAFDialog(path: String): Boolean {
                         }
 
                         try {
-                            startActivityForResult(this, OPEN_DOCUMENT_TREE_SD)
+                            launchForResult(this, OPEN_DOCUMENT_TREE_SD)
                             checkedDocumentPath = path
                         } catch (e: ActivityNotFoundException) {
                             toast(R.string.system_service_disabled, Toast.LENGTH_LONG)
@@ -202,7 +202,7 @@ private fun BaseSimpleActivity.openDocumentTreeSdk30(path: String) {
         putExtra(EXTRA_SHOW_ADVANCED, true)
         putExtra(DocumentsContract.EXTRA_INITIAL_URI, createFirstParentTreeUriUsingRootTree(path))
         try {
-            startActivityForResult(this, OPEN_DOCUMENT_TREE_FOR_SDK_30)
+            launchForResult(this, OPEN_DOCUMENT_TREE_FOR_SDK_30)
             checkedDocumentPath = path
             return@apply
         } catch (e: Exception) {
@@ -210,7 +210,7 @@ private fun BaseSimpleActivity.openDocumentTreeSdk30(path: String) {
         }
 
         try {
-            startActivityForResult(this, OPEN_DOCUMENT_TREE_FOR_SDK_30)
+            launchForResult(this, OPEN_DOCUMENT_TREE_FOR_SDK_30)
             checkedDocumentPath = path
         } catch (e: ActivityNotFoundException) {
             toast(R.string.system_service_disabled, Toast.LENGTH_LONG)
@@ -233,7 +233,7 @@ fun BaseSimpleActivity.isShowingSAFCreateDocumentDialogSdk30(path: String): Bool
                         putExtra(DocumentsContract.EXTRA_INITIAL_URI, buildDocumentUriSdk30(path.getParentPath()))
                         putExtra(Intent.EXTRA_TITLE, path.getFilenameFromPath())
                         try {
-                            startActivityForResult(this, CREATE_DOCUMENT_SDK_30)
+                            launchForResult(this, CREATE_DOCUMENT_SDK_30)
                             checkedDocumentPath = path
                             return@apply
                         } catch (e: Exception) {
@@ -241,7 +241,7 @@ fun BaseSimpleActivity.isShowingSAFCreateDocumentDialogSdk30(path: String): Bool
                         }
 
                         try {
-                            startActivityForResult(this, CREATE_DOCUMENT_SDK_30)
+                            launchForResult(this, CREATE_DOCUMENT_SDK_30)
                             checkedDocumentPath = path
                         } catch (e: ActivityNotFoundException) {
                             toast(R.string.system_service_disabled, Toast.LENGTH_LONG)
@@ -364,7 +364,7 @@ fun BaseSimpleActivity.showOTGPermissionDialog(path: String) {
             WritePermissionDialog(this, WritePermissionDialogMode.Otg) {
                 Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
                     try {
-                        startActivityForResult(this, OPEN_DOCUMENT_TREE_OTG)
+                        launchForResult(this, OPEN_DOCUMENT_TREE_OTG)
                         checkedDocumentPath = path
                         return@apply
                     } catch (e: Exception) {
@@ -372,7 +372,7 @@ fun BaseSimpleActivity.showOTGPermissionDialog(path: String) {
                     }
 
                     try {
-                        startActivityForResult(this, OPEN_DOCUMENT_TREE_OTG)
+                        launchForResult(this, OPEN_DOCUMENT_TREE_OTG)
                         checkedDocumentPath = path
                     } catch (e: ActivityNotFoundException) {
                         toast(R.string.system_service_disabled, Toast.LENGTH_LONG)
@@ -492,6 +492,19 @@ fun Activity.sharePathsIntent(paths: List<String>, applicationId: String) {
     }
 }
 
+/**
+ * Startet [intent] fuer ein Ergebnis: in einer [BaseSimpleActivity] ueber die Activity Result API
+ * (Ergebnis in [BaseSimpleActivity.onActivityResultReceived]), sonst ueber
+ * [Activity.startActivityForResult] (bei android.app.Activity nicht deprecated).
+ */
+fun Activity.launchForResultCompat(intent: Intent, requestCode: Int) {
+    if (this is BaseSimpleActivity) {
+        launchForResult(intent, requestCode)
+    } else {
+        startActivityForResult(intent, requestCode)
+    }
+}
+
 fun Activity.setAsIntent(path: String, applicationId: String) {
     ensureBackgroundThread {
         val newUri = getFinalUriFromPath(path, applicationId) ?: return@ensureBackgroundThread
@@ -502,12 +515,14 @@ fun Activity.setAsIntent(path: String, applicationId: String) {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             val chooser = Intent.createChooser(this, getString(R.string.set_as))
 
-            try {
-                startActivityForResult(chooser, REQUEST_SET_AS)
-            } catch (e: ActivityNotFoundException) {
-                toast(R.string.no_app_found)
-            } catch (e: Exception) {
-                showErrorToast(e)
+            runOnUiThread {
+                try {
+                    launchForResultCompat(chooser, REQUEST_SET_AS)
+                } catch (e: ActivityNotFoundException) {
+                    toast(R.string.no_app_found)
+                } catch (e: Exception) {
+                    showErrorToast(e)
+                }
             }
         }
     }
@@ -570,13 +585,16 @@ fun Activity.openEditorIntent(path: String, forceChooser: Boolean, applicationId
             putExtra(REAL_FILE_PATH, path)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
-            try {
-                val chooser = Intent.createChooser(this, getString(R.string.edit_with))
-                startActivityForResult(if (forceChooser) chooser else this, REQUEST_EDIT_IMAGE)
-            } catch (e: ActivityNotFoundException) {
-                toast(R.string.no_app_found)
-            } catch (e: Exception) {
-                showErrorToast(e)
+            val editIntent = this
+            runOnUiThread {
+                try {
+                    val chooser = Intent.createChooser(editIntent, getString(R.string.edit_with))
+                    launchForResultCompat(if (forceChooser) chooser else editIntent, REQUEST_EDIT_IMAGE)
+                } catch (e: ActivityNotFoundException) {
+                    toast(R.string.no_app_found)
+                } catch (e: Exception) {
+                    showErrorToast(e)
+                }
             }
         }
     }

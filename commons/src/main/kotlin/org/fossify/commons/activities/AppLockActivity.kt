@@ -13,6 +13,7 @@ import org.fossify.commons.extensions.baseConfig
 import org.fossify.commons.extensions.getProperBackgroundColor
 import org.fossify.commons.extensions.getThemeId
 import org.fossify.commons.extensions.isBiometricAuthSupported
+import org.fossify.commons.extensions.launchForResultCompat
 import org.fossify.commons.extensions.onGlobalLayout
 import org.fossify.commons.extensions.overrideActivityTransition
 import org.fossify.commons.extensions.viewBinding
@@ -103,7 +104,7 @@ fun Activity.maybeLaunchAppUnlockActivity(requestCode: Int) {
     if (appLockManager.isLocked()) {
         Intent(this, AppLockActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-            startActivityForResult(this, requestCode)
+            launchForResultCompat(this, requestCode)
         }
     }
 }
