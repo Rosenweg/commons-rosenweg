@@ -20,7 +20,7 @@ open class ItemMoveCallback(private val mAdapter: ItemTouchHelperContract, priva
     }
 
     override fun onMove(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder, target: RecyclerView.ViewHolder): Boolean {
-        mAdapter.onRowMoved(viewHolder.adapterPosition, target.adapterPosition)
+        mAdapter.onRowMoved(viewHolder.bindingAdapterPosition, target.bindingAdapterPosition)
         return true
     }
 

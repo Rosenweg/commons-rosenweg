@@ -229,7 +229,7 @@ open class MyRecyclerView : RecyclerView {
         }
 
         val holder = v.tag as ViewHolder
-        return holder.adapterPosition
+        return holder.bindingAdapterPosition
     }
 
     override fun onScrollStateChanged(state: Int) {
