@@ -5,7 +5,7 @@ import android.view.ViewGroup
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ListItem
+import org.fossify.commons.compose.components.RosenwegListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -98,7 +98,7 @@ fun ChooserBottomSheetDialog(
         )
         for (item in items) {
             val color = if (item.selected) SimpleTheme.colorScheme.primary else SimpleTheme.colorScheme.onSurface
-            ListItem(
+            RosenwegListItem(
                 modifier = Modifier
                     .clickable {
                         onItemClicked(item)
