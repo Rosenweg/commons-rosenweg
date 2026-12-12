@@ -15,7 +15,11 @@ version = findProperty("ANMELDESCHIRM_VERSION")?.toString() ?: "0.2.1"
 
 android {
     namespace = "ch.rosenweg4303.anmeldeschirm"
-    compileSdk = libs.versions.app.build.compileSDKVersion.get().toInt()
+    compileSdk {
+        version = release(libs.versions.app.build.compileSDKVersion.get().toInt()) {
+            minorApiLevel = libs.versions.app.build.compileSDKMinor.get().toInt()
+        }
+    }
     defaultConfig {
         minSdk = 21
         // Rosenweg Geraet baut noch mit compileSdk 35 (AGP 8.2): nichts Neueres verlangen
