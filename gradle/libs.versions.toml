@@ -1,29 +1,29 @@
 [versions]
-okhttp = "4.12.0"
+okhttp = "5.5.1"
 work = "2.12.0"
 # QR-Scanner des Anmeldeschirms (wie Rosenweg Geraet, Sperrbildschirm)
 zxing-embedded = "4.3.0"
-zxing-core = "3.5.3"
+zxing-core = "3.5.4"
 #jetbrains
-kotlin = "2.3.10"
-kotlin-immutable-collections = "0.5.1"
+kotlin = "2.5.0"
+kotlin-immutable-collections = "0.5.2"
 #KSP
-kotlinxSerializationJson = "1.11.0"
-ksp = "2.3.10"
+kotlinxSerializationJson = "1.13.0"
+ksp = "2.3.15"
 #Detekt
 detekt = "1.23.8"
 detektCompose = "0.4.28"
 #Androidx
 androidx-customView = "1.2.0"
 androidx-customViewPooling = "1.1.0"
-androidx-lifecycle = "2.10.0"
+androidx-lifecycle = "2.11.1"
 androidx-startup = "1.2.0"
-androidx-constraintlayout = "2.2.1"
+androidx-constraintlayout = "2.2.2"
 androidx-documentfile = "1.1.0"
 androidx-biometricKtx = "1.4.0-alpha02"
 androidx-exifinterface = "1.4.2"
-androidx-coreKtx = "1.18.0"
-androidx-appcompat = "1.7.1"
+androidx-coreKtx = "1.19.1"
+androidx-appcompat = "1.8.0"
 androidx-swiperefreshlayout = "1.2.0"
 #Material
 material = "1.14.0"
@@ -36,24 +36,28 @@ recyclerviewFastscroller = "5a95285b1f"
 #rtlViewpager
 rtlViewpager = "2.0.2"
 #Compose
-composeActivity = "1.12.4"
-compose = "1.7.6"
-composeMaterial3 = "1.4.0"
+composeActivity = "1.13.0"
+compose = "1.13.1"
+# material-icons-extended wird nicht mehr weiterentwickelt: letzte Stable 1.7.8
+composeMaterialIcons = "1.7.8"
+composeMaterial3 = "1.5.0"
 #Glide
-glide = "5.0.7"
+glide = "5.0.10"
 #Room
-room = "2.8.4"
+room = "2.8.5"
 #ezVcard
 ezVcard = "0.12.2"
 #gson
-gson = "2.14.0"
+gson = "2.15.0"
 #jodaTime
-jodaTime = "2.14.3"
+jodaTime = "2.15.1"
 #Gradle
-gradlePlugins-agp = "9.3.1"
+gradlePlugins-agp = "9.5.3"
 #build
-app-build-compileSDKVersion = "36"
-app-build-targetSDK = "36"
+app-build-compileSDKVersion = "37"
+# Compose 1.13 / Material3 1.5 / core 1.19 verlangen mindestens 37.1 (aar-metadata minCompileMinorSdk)
+app-build-compileSDKMinor = "2"
+app-build-targetSDK = "37"
 app-build-minimumSDK = "26"
 app-build-javaVersion = "VERSION_17"
 app-build-kotlinJVMTarget = "17"
@@ -87,7 +91,7 @@ androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref =
 compose-foundation = { module = "androidx.compose.foundation:foundation", version.ref = "compose" }
 compose-material3 = { module = "androidx.compose.material3:material3", version.ref = "composeMaterial3" }
 compose-material2 = { module = "androidx.compose.material:material", version.ref = "compose" }
-compose-material-icons = { module = "androidx.compose.material:material-icons-extended", version.ref = "compose" }
+compose-material-icons = { module = "androidx.compose.material:material-icons-extended", version.ref = "composeMaterialIcons" }
 compose-animation = { module = "androidx.compose.animation:animation", version.ref = "compose" }
 compose-activity = { module = "androidx.activity:activity-compose", version.ref = "composeActivity" }
 compose-ui = { module = "androidx.compose.ui:ui", version.ref = "compose" }

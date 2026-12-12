@@ -14,7 +14,11 @@ version = findProperty("CLOUD_VERSION")?.toString() ?: "0.15.3"
 
 android {
     namespace = "ch.rosenweg4303.cloud"
-    compileSdk = libs.versions.app.build.compileSDKVersion.get().toInt()
+    compileSdk {
+        version = release(libs.versions.app.build.compileSDKVersion.get().toInt()) {
+            minorApiLevel = libs.versions.app.build.compileSDKMinor.get().toInt()
+        }
+    }
     defaultConfig {
         minSdk = libs.versions.app.build.minimumSDK.get().toInt()
         consumerProguardFiles("consumer-rules.pro")

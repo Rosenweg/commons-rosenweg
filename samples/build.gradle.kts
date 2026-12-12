@@ -1,6 +1,6 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
-import org.jetbrains.kotlin.konan.properties.Properties
+import java.util.Properties
 import java.io.FileInputStream
 
 plugins {
@@ -18,7 +18,11 @@ if (keystorePropertiesFile.exists()) {
 android {
     namespace = "org.fossify.commons.samples"
 
-    compileSdk = libs.versions.app.build.compileSDKVersion.get().toInt()
+    compileSdk {
+        version = release(libs.versions.app.build.compileSDKVersion.get().toInt()) {
+            minorApiLevel = libs.versions.app.build.compileSDKMinor.get().toInt()
+        }
+    }
 
     defaultConfig {
         applicationId = "org.fossify.commons.samples"
@@ -75,8 +79,7 @@ android {
                 "-opt-in=kotlin.RequiresOptIn",
                 "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api",
                 "-opt-in=androidx.compose.material.ExperimentalMaterialApi",
-                "-opt-in=androidx.compose.foundation.ExperimentalFoundationApi",
-                "-Xcontext-receivers"
+                "-opt-in=androidx.compose.foundation.ExperimentalFoundationApi"
             )
         )
     }
