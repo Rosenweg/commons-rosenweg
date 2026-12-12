@@ -20,6 +20,7 @@ import androidx.fragment.app.FragmentManager
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import org.fossify.commons.R
+import androidx.core.os.BundleCompat
 import org.fossify.commons.adapters.setupSimpleListItem
 import org.fossify.commons.compose.alert_dialog.dialogContainerColor
 import org.fossify.commons.compose.alert_dialog.dialogTextColor
@@ -39,7 +40,10 @@ open class BottomSheetChooserDialog : BaseBottomSheetDialogFragment() {
     var onItemClick: ((SimpleListItem) -> Unit)? = null
 
     override fun setupContentView(parent: ViewGroup) {
-        val listItems = arguments?.getParcelableArray(ITEMS) as Array<SimpleListItem>
+        // BundleCompat liefert vor Android 13 ein Parcelable[]; deshalb elementweise statt Array-Cast prüfen.
+        val listItems = arguments?.let { BundleCompat.getParcelableArray(it, ITEMS, SimpleListItem::class.java) }
+            .orEmpty()
+            .filterIsInstance<SimpleListItem>()
         listItems.forEach { item ->
             val view = ItemSimpleListBinding.inflate(layoutInflater, parent, false)
             setupSimpleListItem(view, item) {
