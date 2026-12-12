@@ -5,7 +5,7 @@ import android.content.res.ColorStateList
 import android.util.AttributeSet
 import android.widget.TextView
 import android.widget.Toast
-import androidx.biometric.auth.AuthPromptHost
+import androidx.fragment.app.FragmentActivity
 import androidx.core.widget.TextViewCompat
 import org.fossify.commons.R
 import org.fossify.commons.databinding.TabPinBinding
@@ -58,7 +58,7 @@ class PinTab(context: Context, attrs: AttributeSet) : BaseSecurityTab(context, a
         requiredHash: String,
         listener: HashListener,
         scrollView: MyScrollView?,
-        biometricPromptHost: AuthPromptHost,
+        biometricPromptHost: FragmentActivity,
         showBiometricAuthentication: Boolean
     ) {
         this.requiredHash = requiredHash

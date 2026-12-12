@@ -8,7 +8,7 @@ import android.os.Looper
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.widget.TextView
-import androidx.biometric.auth.AuthPromptHost
+import androidx.fragment.app.FragmentActivity
 import androidx.core.os.postDelayed
 import androidx.core.widget.TextViewCompat
 import com.andrognito.patternlockview.PatternLockView
@@ -73,7 +73,7 @@ class PatternTab(context: Context, attrs: AttributeSet) : BaseSecurityTab(contex
         requiredHash: String,
         listener: HashListener,
         scrollView: MyScrollView?,
-        biometricPromptHost: AuthPromptHost,
+        biometricPromptHost: FragmentActivity,
         showBiometricAuthentication: Boolean
     ) {
         this.requiredHash = requiredHash

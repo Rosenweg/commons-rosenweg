@@ -4,7 +4,7 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.biometric.auth.AuthPromptHost
+import androidx.fragment.app.FragmentActivity
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import org.fossify.commons.R
@@ -20,7 +20,7 @@ class AppLockAdapter(
     private val requiredHash: String,
     private val hashListener: HashListener,
     private val viewPager: ViewPager2,
-    private val biometricPromptHost: AuthPromptHost,
+    private val biometricPromptHost: FragmentActivity,
     private val showBiometricIdTab: Boolean,
     private val showBiometricAuthentication: Boolean
 ) : RecyclerView.Adapter<AppLockAdapter.ViewHolder>() {

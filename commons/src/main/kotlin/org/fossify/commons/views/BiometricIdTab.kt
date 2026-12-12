@@ -2,7 +2,7 @@ package org.fossify.commons.views
 
 import android.content.Context
 import android.util.AttributeSet
-import androidx.biometric.auth.AuthPromptHost
+import androidx.fragment.app.FragmentActivity
 import androidx.constraintlayout.widget.ConstraintLayout
 import org.fossify.commons.databinding.TabBiometricIdBinding
 import org.fossify.commons.extensions.*
@@ -12,7 +12,7 @@ import org.fossify.commons.interfaces.SecurityTab
 
 class BiometricIdTab(context: Context, attrs: AttributeSet) : ConstraintLayout(context, attrs), SecurityTab {
     private lateinit var hashListener: HashListener
-    private lateinit var biometricPromptHost: AuthPromptHost
+    private lateinit var biometricPromptHost: FragmentActivity
     private lateinit var binding: TabBiometricIdBinding
     override fun onFinishInflate() {
         super.onFinishInflate()
@@ -26,7 +26,7 @@ class BiometricIdTab(context: Context, attrs: AttributeSet) : ConstraintLayout(c
 
         binding.openBiometricDialog.setTextColor(textColor)
         binding.openBiometricDialog.setOnClickListener {
-            biometricPromptHost.activity?.showBiometricPrompt(successCallback = hashListener::receivedHash)
+            biometricPromptHost.showBiometricPrompt(successCallback = hashListener::receivedHash)
         }
     }
 
@@ -34,7 +34,7 @@ class BiometricIdTab(context: Context, attrs: AttributeSet) : ConstraintLayout(c
         requiredHash: String,
         listener: HashListener,
         scrollView: MyScrollView?,
-        biometricPromptHost: AuthPromptHost,
+        biometricPromptHost: FragmentActivity,
         showBiometricAuthentication: Boolean
     ) {
         this.biometricPromptHost = biometricPromptHost

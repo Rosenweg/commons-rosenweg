@@ -20,7 +20,7 @@ androidx-lifecycle = "2.11.1"
 androidx-startup = "1.2.0"
 androidx-constraintlayout = "2.2.2"
 androidx-documentfile = "1.1.0"
-androidx-biometricKtx = "1.4.0-alpha02"
+androidx-biometric = "1.4.0"
 androidx-exifinterface = "1.4.2"
 androidx-coreKtx = "1.19.1"
 androidx-appcompat = "1.8.0"
@@ -69,7 +69,7 @@ zxing-core = { module = "com.google.zxing:core", version.ref = "zxing-core" }
 #Android X
 androidx-startup = { module = "androidx.startup:startup-runtime", version.ref = "androidx-startup" }
 androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "androidx-appcompat" }
-androidx-biometric-ktx = { module = "androidx.biometric:biometric-ktx", version.ref = "androidx-biometricKtx" }
+androidx-biometric = { module = "androidx.biometric:biometric", version.ref = "androidx-biometric" }
 androidx-constraintlayout = { module = "androidx.constraintlayout:constraintlayout", version.ref = "androidx-constraintlayout" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidx-coreKtx" }
 androidx-customView = { module = "androidx.customview:customview", version.ref = "androidx-customView" }
