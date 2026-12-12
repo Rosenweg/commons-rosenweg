@@ -14,7 +14,8 @@ class MyContextWrapper(context: Context) : ContextWrapper(context) {
         val sysLocale: Locale? = config.locales.get(0)
 
         if (language != "" && sysLocale!!.language != language) {
-            // Aufrufer übergeben einen reinen Sprachcode ("en"); forLanguageTag ergibt dafür dasselbe wie Locale(language).
+            // Aufrufer übergeben einen reinen Sprachcode ("en");
+            // forLanguageTag ergibt dafür dasselbe wie Locale(language).
             val locale = Locale.forLanguageTag(language)
             Locale.setDefault(locale)
             config.setLocale(locale)

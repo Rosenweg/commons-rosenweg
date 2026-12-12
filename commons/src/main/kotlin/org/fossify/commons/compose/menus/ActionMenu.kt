@@ -92,7 +92,10 @@ fun ActionMenu(
                     else -> LocalContentColor.current
                 }
                 TooltipBox(
-                    positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above, spacingBetweenTooltipAndAnchor = 18.dp),
+                    positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+                        TooltipAnchorPosition.Above,
+                        spacingBetweenTooltipAndAnchor = 18.dp
+                    ),
                     tooltip = {
                         PlainTooltip(shape = Shapes.extraLarge) {
                             Text(
@@ -132,7 +135,10 @@ fun ActionMenu(
                 }
             },
             state = rememberTooltipState(),
-            positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above, spacingBetweenTooltipAndAnchor = 18.dp),
+            positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+                TooltipAnchorPosition.Above,
+                spacingBetweenTooltipAndAnchor = 18.dp
+            ),
         ) {
             ActionIconButton(
                 onClick = { onMenuToggle(true) },

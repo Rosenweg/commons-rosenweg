@@ -3,9 +3,9 @@ package org.fossify.commons.asynctasks
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.ContentValues
+import android.content.Context
 import android.os.Handler
 import android.os.Looper
-import android.os.Process
 import android.provider.MediaStore
 import androidx.core.app.NotificationCompat
 import androidx.core.util.Pair
@@ -23,69 +23,14 @@ import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
 import java.lang.ref.WeakReference
-import java.util.concurrent.LinkedBlockingQueue
-import java.util.concurrent.ThreadPoolExecutor
-import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicBoolean
 
 class CopyMoveTask(
     val activity: BaseSimpleActivity, val copyOnly: Boolean, val copyMediaOnly: Boolean, val conflictResolutions: LinkedHashMap<String, Int>,
     listener: CopyMoveListener, val copyHidden: Boolean
-) {
-    /*
-     * Ersatz für das veraltete AsyncTask mit demselben Ablauf:
-     * - Hintergrundarbeit nacheinander auf einem gemeinsamen Arbeits-Thread (wie AsyncTask.SERIAL_EXECUTOR),
-     * - Ergebnis danach auf dem Haupt-Thread, ausser die Aufgabe wurde inzwischen mit cancel() abgebrochen,
-     * - Ausnahmen im Hintergrund werden wie bei AsyncTask nicht verschluckt.
-     */
+) : SerialBackgroundTask<Pair<ArrayList<FileDirItem>, String>, Boolean>() {
     companion object {
         private const val NOTIFICATION_CHANNEL_ID = "Copy/Move"
-
-        private val SERIAL_EXECUTOR = ThreadPoolExecutor(1, 1, 30, TimeUnit.SECONDS, LinkedBlockingQueue()).apply {
-            allowCoreThreadTimeOut(true)
-        }
     }
-
-    private val mStarted = AtomicBoolean(false)
-    private val mCancelled = AtomicBoolean(false)
-    private val mWorkerLock = Any()
-    private var mWorkerThread: Thread? = null
-    private val mMainHandler = Handler(Looper.getMainLooper())
-
-    fun execute(vararg params: Pair<ArrayList<FileDirItem>, String>): CopyMoveTask {
-        check(mStarted.compareAndSet(false, true)) { "Cannot execute task: the task has already been executed" }
-        SERIAL_EXECUTOR.execute {
-            synchronized(mWorkerLock) { mWorkerThread = Thread.currentThread() }
-            Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
-            val result = try {
-                doInBackground(*params)
-            } finally {
-                synchronized(mWorkerLock) {
-                    mWorkerThread = null
-                    // Unterbrechung durch cancel(true) nicht an die nächste Aufgabe auf diesem Thread weitergeben
-                    Thread.interrupted()
-                }
-            }
-            mMainHandler.post {
-                if (!mCancelled.get()) {
-                    onPostExecute(result)
-                }
-            }
-        }
-        return this
-    }
-
-    fun cancel(mayInterruptIfRunning: Boolean): Boolean {
-        if (!mCancelled.compareAndSet(false, true)) {
-            return false
-        }
-        if (mayInterruptIfRunning) {
-            synchronized(mWorkerLock) { mWorkerThread?.interrupt() }
-        }
-        return true
-    }
-
-    fun isCancelled() = mCancelled.get()
 
     private val INITIAL_PROGRESS_DELAY = 3000L
     private val PROGRESS_RECHECK_INTERVAL = 500L
@@ -112,7 +57,7 @@ class CopyMoveTask(
         mNotificationBuilder = NotificationCompat.Builder(activity, NOTIFICATION_CHANNEL_ID)
     }
 
-    private fun doInBackground(vararg params: Pair<ArrayList<FileDirItem>, String>): Boolean {
+    override fun doInBackground(vararg params: Pair<ArrayList<FileDirItem>, String>): Boolean {
         if (params.isEmpty()) {
             return false
         }
@@ -143,16 +88,21 @@ class CopyMoveTask(
         for (file in mFiles) {
             try {
                 val newPath = "$mDestinationPath/${file.name}"
-                var newFileDirItem = FileDirItem(newPath, newPath.getFilenameFromPath(), file.isDirectory)
-                if (activity.getDoesFilePathExist(newPath)) {
-                    val resolution = getConflictResolution(conflictResolutions, newPath)
-                    if (resolution == CONFLICT_SKIP) {
-                        mFileCountToCopy--
-                        continue
-                    } else if (resolution == CONFLICT_KEEP_BOTH) {
-                        val newFile = activity.getAlternativeFile(File(newFileDirItem.path))
-                        newFileDirItem = FileDirItem(newFile.path, newFile.name, newFile.isDirectory)
-                    }
+                val resolution = if (activity.getDoesFilePathExist(newPath)) {
+                    getConflictResolution(conflictResolutions, newPath)
+                } else {
+                    null
+                }
+                if (resolution == CONFLICT_SKIP) {
+                    mFileCountToCopy--
+                    continue
+                }
+
+                val newFileDirItem = if (resolution == CONFLICT_KEEP_BOTH) {
+                    val newFile = activity.getAlternativeFile(File(newPath))
+                    FileDirItem(newFile.path, newFile.name, newFile.isDirectory)
+                } else {
+                    FileDirItem(newPath, newPath.getFilenameFromPath(), file.isDirectory)
                 }
 
                 copy(file, newFileDirItem)
@@ -165,7 +115,7 @@ class CopyMoveTask(
         return true
     }
 
-    private fun onPostExecute(success: Boolean) {
+    override fun onPostExecute(result: Boolean) {
         if (activity.isFinishing || activity.isDestroyed) {
             return
         }
@@ -175,7 +125,7 @@ class CopyMoveTask(
         activity.notificationManager.cancel(mNotifId)
         val listener = mListener?.get() ?: return
 
-        if (success) {
+        if (result) {
             listener.copySucceeded(copyOnly, mTransferredFiles.size >= mFileCountToCopy, mDestinationPath, mTransferredFiles.size == 1)
         } else {
             listener.copyFailed()
@@ -364,7 +314,7 @@ class CopyMoveTask(
     }
 
     private fun updateLastModifiedValues(source: FileDirItem, destination: FileDirItem) {
-        copyOldLastModified(source.path, destination.path)
+        activity.copyOldLastModified(source.path, destination.path)
         val lastModified = File(source.path).lastModified()
         if (lastModified != 0L) {
             File(destination.path).setLastModified(lastModified)
@@ -393,31 +343,32 @@ class CopyMoveTask(
             }
         }
     }
+}
 
-    private fun copyOldLastModified(sourcePath: String, destinationPath: String) {
-        val projection = arrayOf(
-            MediaStore.Images.Media.DATE_TAKEN,
-            MediaStore.Images.Media.DATE_MODIFIED
-        )
+// Aufnahme-/Aenderungsdatum aus dem MediaStore der Quelle auf das Ziel uebertragen
+private fun Context.copyOldLastModified(sourcePath: String, destinationPath: String) {
+    val projection = arrayOf(
+        MediaStore.Images.Media.DATE_TAKEN,
+        MediaStore.Images.Media.DATE_MODIFIED
+    )
 
-        val uri = MediaStore.Files.getContentUri("external")
-        val selection = "${MediaStore.MediaColumns.DATA} = ?"
-        var selectionArgs = arrayOf(sourcePath)
-        val cursor = activity.applicationContext.contentResolver.query(uri, projection, selection, selectionArgs, null)
+    val uri = MediaStore.Files.getContentUri("external")
+    val selection = "${MediaStore.MediaColumns.DATA} = ?"
+    var selectionArgs = arrayOf(sourcePath)
+    val cursor = applicationContext.contentResolver.query(uri, projection, selection, selectionArgs, null)
 
-        cursor?.use {
-            if (cursor.moveToFirst()) {
-                val dateTaken = cursor.getLongValue(MediaStore.Images.Media.DATE_TAKEN)
-                val dateModified = cursor.getIntValue(MediaStore.Images.Media.DATE_MODIFIED)
+    cursor?.use {
+        if (cursor.moveToFirst()) {
+            val dateTaken = cursor.getLongValue(MediaStore.Images.Media.DATE_TAKEN)
+            val dateModified = cursor.getIntValue(MediaStore.Images.Media.DATE_MODIFIED)
 
-                val values = ContentValues().apply {
-                    put(MediaStore.Images.Media.DATE_TAKEN, dateTaken)
-                    put(MediaStore.Images.Media.DATE_MODIFIED, dateModified)
-                }
-
-                selectionArgs = arrayOf(destinationPath)
-                activity.applicationContext.contentResolver.update(uri, values, selection, selectionArgs)
+            val values = ContentValues().apply {
+                put(MediaStore.Images.Media.DATE_TAKEN, dateTaken)
+                put(MediaStore.Images.Media.DATE_MODIFIED, dateModified)
             }
+
+            selectionArgs = arrayOf(destinationPath)
+            applicationContext.contentResolver.update(uri, values, selection, selectionArgs)
         }
     }
 }

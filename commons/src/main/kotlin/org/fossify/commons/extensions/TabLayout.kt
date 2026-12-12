@@ -22,7 +22,9 @@ fun TabLayout.onTabSelectionChanged(
     }
 
     // Wie das frühere setOnTabSelectedListener: einen zuvor hier gesetzten Listener ersetzen statt anzuhäufen.
-    (getTag(R.id.tag_tab_selected_listener) as? TabLayout.OnTabSelectedListener)?.let { removeOnTabSelectedListener(it) }
+    (getTag(R.id.tag_tab_selected_listener) as? TabLayout.OnTabSelectedListener)?.let {
+        removeOnTabSelectedListener(it)
+    }
     setTag(R.id.tag_tab_selected_listener, listener)
     addOnTabSelectedListener(listener)
 }
