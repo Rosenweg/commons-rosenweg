@@ -11,7 +11,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -152,7 +152,7 @@ fun WritePermissionAlertDialog(
             dialogTitle = R.string.confirm_storage_access_title
         )
     }
-    AlertDialog(
+    BasicAlertDialog(
         onDismissRequest = alertDialogState::hide andThen onCancelCallback,
         modifier = modifier
             .fillMaxWidth(0.9f),
