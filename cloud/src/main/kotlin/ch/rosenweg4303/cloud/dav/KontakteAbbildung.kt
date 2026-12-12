@@ -18,7 +18,7 @@ import java.util.Base64
  * (Spaltennamen/Typen sind Konstanten) - damit in JVM-Tests pruefbar. Gruppen (CATEGORIES) und das
  * Foto in voller Groesse erledigt KontakteAbgleich (brauchen den Provider).
  */
-internal object KontakteAbbildung {
+object KontakteAbbildung {
     /** Eigener MIME-Typ fuer die nicht abgebildeten vCard-Zeilen (DATA1, durch Zeilenumbruch getrennt). */
     const val UNBEKANNT = "vnd.android.cursor.item/vnd.ch.rosenweg4303.vcard.unbekannt"
 
