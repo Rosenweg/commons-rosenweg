@@ -409,20 +409,21 @@ class CustomizationActivity : BaseSimpleActivity() {
         systemWahl()?.let { return it }
 
         var themeId = THEME_CUSTOM
-        resources.apply {
-            for ((key, value) in predefinedThemes
-                .filter { it.key != THEME_CUSTOM && !istSystemWahl(it.key) }) {
-                if (curTextColor == getColor(value.textColorId, null) &&
-                    curBackgroundColor == getColor(value.backgroundColorId, null) &&
-                    curPrimaryColor == getColor(value.primaryColorId, null) &&
-                    curAppIconColor == getColor(value.appIconColorId, null)
-                ) {
-                    themeId = key
-                }
+        for ((key, value) in predefinedThemes
+            .filter { it.key != THEME_CUSTOM && !istSystemWahl(it.key) }) {
+            if (entsprichtAktuellenFarben(value)) {
+                themeId = key
             }
         }
 
         return themeId
+    }
+
+    private fun entsprichtAktuellenFarben(theme: MyTheme): Boolean = with(resources) {
+        curTextColor == getColor(theme.textColorId, null) &&
+            curBackgroundColor == getColor(theme.backgroundColorId, null) &&
+            curPrimaryColor == getColor(theme.primaryColorId, null) &&
+            curAppIconColor == getColor(theme.appIconColorId, null)
     }
 
     /** System-Thema oder Material You, falls eines davon gilt (Rosenweg: zwei Wahlen), sonst null. */

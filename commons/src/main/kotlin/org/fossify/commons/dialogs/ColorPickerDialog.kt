@@ -143,6 +143,9 @@ class ColorPickerDialog(
     }
 }
 
+// Oeffentliche API: Aufrufer (auch andere Apps) uebergeben den Ereignis-Callback als Trailing-Lambda;
+// eine neue Parameter-Reihenfolge wuerde sie brechen. Seit BasicAlertDialog meldet compose-rules das neu.
+@Suppress("LambdaParameterEventTrailing")
 @Composable
 fun ColorPickerAlertDialog(
     alertDialogState: AlertDialogState,

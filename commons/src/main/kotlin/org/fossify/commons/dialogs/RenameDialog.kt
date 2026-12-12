@@ -29,7 +29,9 @@ class RenameDialog(val activity: BaseSimpleActivity, val paths: ArrayList<String
             viewPager.currentItem = activity.baseConfig.lastRenameUsed
 
             if (activity.isDynamicTheme()) {
-                dialogTabLayout.setBackgroundColor(activity.resources.getColor(R.color.you_dialog_background_color, null))
+                dialogTabLayout.setBackgroundColor(
+                    activity.resources.getColor(R.color.you_dialog_background_color, null)
+                )
             } else {
                 dialogTabLayout.setBackgroundColor(root.context.getProperBackgroundColor())
             }
@@ -39,7 +41,9 @@ class RenameDialog(val activity: BaseSimpleActivity, val paths: ArrayList<String
             dialogTabLayout.setSelectedTabIndicatorColor(root.context.getProperPrimaryColor())
 
             if (activity.isDynamicTheme()) {
-                dialogTabLayout.setBackgroundColor(activity.resources.getColor(R.color.you_dialog_background_color, null))
+                dialogTabLayout.setBackgroundColor(
+                    activity.resources.getColor(R.color.you_dialog_background_color, null)
+                )
             }
 
             dialogTabLayout.onTabSelectionChanged(tabSelectedAction = {
