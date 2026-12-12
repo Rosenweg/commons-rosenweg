@@ -16,8 +16,6 @@ import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
-import android.os.Handler
-import android.os.Looper
 import android.os.TransactionTooLargeException
 import android.provider.ContactsContract
 import android.provider.DocumentsContract
@@ -74,7 +72,6 @@ import org.fossify.commons.helpers.SIDELOADING_FALSE
 import org.fossify.commons.helpers.SIDELOADING_TRUE
 import org.fossify.commons.helpers.SILENT
 import org.fossify.commons.helpers.ensureBackgroundThread
-import org.fossify.commons.helpers.isOnMainThread
 import org.fossify.commons.helpers.isRPlus
 import org.fossify.commons.helpers.isUpsideDownCakePlus
 import org.fossify.commons.models.AlarmSound
@@ -178,7 +175,8 @@ fun BaseSimpleActivity.isShowingSAFDialog(path: String): Boolean {
 
 @SuppressLint("InlinedApi")
 fun BaseSimpleActivity.isShowingSAFDialogSdk30(path: String, showRationale: Boolean = true): Boolean {
-    return if (isAccessibleWithSAFSdk30(path) && !hasProperStoredFirstParentUri(path)) {
+    // isAccessibleWithSAFSdk30() liefert unter Android 11 ohnehin false; die explizite Pruefung macht das fuer Lint (NewApi) sichtbar
+    return if (isRPlus() && isAccessibleWithSAFSdk30(path) && !hasProperStoredFirstParentUri(path)) {
         runOnUiThread {
             if (!isDestroyed && !isFinishing) {
                 if (showRationale) {
@@ -1273,13 +1271,11 @@ fun Activity.createTempFile(file: File): File? {
     }
 }
 
+// runOnUiThread fuehrt auf dem UI-Thread sofort aus und stellt sonst in die Warteschlange des UI-Threads,
+// gleiches Verhalten wie vorher, aber fuer Lint (ThreadConstraint) als UI-Thread erkennbar
 fun Activity.hideKeyboard() {
-    if (isOnMainThread()) {
+    runOnUiThread {
         hideKeyboardSync()
-    } else {
-        Handler(Looper.getMainLooper()).post {
-            hideKeyboardSync()
-        }
     }
 }
 
