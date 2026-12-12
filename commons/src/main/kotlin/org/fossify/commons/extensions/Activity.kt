@@ -173,7 +173,8 @@ fun BaseSimpleActivity.isShowingSAFDialog(path: String): Boolean {
 
 @SuppressLint("InlinedApi")
 fun BaseSimpleActivity.isShowingSAFDialogSdk30(path: String, showRationale: Boolean = true): Boolean {
-    // isAccessibleWithSAFSdk30() liefert unter Android 11 ohnehin false; die explizite Pruefung macht das fuer Lint (NewApi) sichtbar
+    // isAccessibleWithSAFSdk30() liefert vor Android 11 ohnehin false;
+    // die explizite Pruefung macht das fuer Lint (NewApi) sichtbar
     return if (isRPlus() && isAccessibleWithSAFSdk30(path) && !hasProperStoredFirstParentUri(path)) {
         runOnUiThread {
             if (!isDestroyed && !isFinishing) {
