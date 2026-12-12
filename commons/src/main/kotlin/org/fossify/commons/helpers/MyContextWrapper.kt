@@ -1,51 +1,26 @@
 package org.fossify.commons.helpers
 
-import android.annotation.TargetApi
 import android.content.Context
 import android.content.ContextWrapper
-import android.content.res.Configuration
-import android.os.Build
 import java.util.Locale
 
 // language forcing used at "Use english language", taken from https://stackoverflow.com/a/40704077/1967672
+// minSdk 26: der frühere Zweig für Android < 7 (Configuration.locale) ist entfallen.
 class MyContextWrapper(context: Context) : ContextWrapper(context) {
 
     fun wrap(context: Context, language: String): ContextWrapper {
         var newContext = context
         val config = newContext.resources.configuration
-        val sysLocale: Locale?
-
-        sysLocale = if (isNougatPlus()) {
-            getSystemLocale(config)
-        } else {
-            getSystemLocaleLegacy(config)
-        }
+        val sysLocale: Locale? = config.locales.get(0)
 
         if (language != "" && sysLocale!!.language != language) {
-            val locale = Locale(language)
+            // Aufrufer übergeben einen reinen Sprachcode ("en"); forLanguageTag ergibt dafür dasselbe wie Locale(language).
+            val locale = Locale.forLanguageTag(language)
             Locale.setDefault(locale)
-            if (isNougatPlus()) {
-                setSystemLocale(config, locale)
-            } else {
-                setSystemLocaleLegacy(config, locale)
-            }
+            config.setLocale(locale)
         }
 
         newContext = newContext.createConfigurationContext(config)
         return MyContextWrapper(newContext)
-    }
-
-    private fun getSystemLocaleLegacy(config: Configuration) = config.locale
-
-    @TargetApi(Build.VERSION_CODES.N)
-    private fun getSystemLocale(config: Configuration) = config.locales.get(0)
-
-    private fun setSystemLocaleLegacy(config: Configuration, locale: Locale) {
-        config.locale = locale
-    }
-
-    @TargetApi(Build.VERSION_CODES.N)
-    private fun setSystemLocale(config: Configuration, locale: Locale) {
-        config.setLocale(locale)
     }
 }
