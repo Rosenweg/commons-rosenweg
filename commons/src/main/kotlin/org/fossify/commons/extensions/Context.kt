@@ -59,7 +59,6 @@ import androidx.biometric.BiometricManager
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.content.res.ResourcesCompat
-import androidx.core.os.bundleOf
 import androidx.core.text.BidiFormatter
 import androidx.exifinterface.media.ExifInterface
 import androidx.loader.content.CursorLoader
@@ -230,11 +229,11 @@ private fun Context.queryCursorDesc(
     limit: Int,
 ): Cursor? {
     return if (isRPlus()) {
-        val queryArgs = bundleOf(
-            ContentResolver.QUERY_ARG_LIMIT to limit,
-            ContentResolver.QUERY_ARG_SORT_DIRECTION to ContentResolver.QUERY_SORT_DIRECTION_DESCENDING,
-            ContentResolver.QUERY_ARG_SORT_COLUMNS to arrayOf(sortColumn),
-        )
+        val queryArgs = Bundle().apply {
+            putInt(ContentResolver.QUERY_ARG_LIMIT, limit)
+            putInt(ContentResolver.QUERY_ARG_SORT_DIRECTION, ContentResolver.QUERY_SORT_DIRECTION_DESCENDING)
+            putStringArray(ContentResolver.QUERY_ARG_SORT_COLUMNS, arrayOf(sortColumn))
+        }
         contentResolver.query(uri, projection, queryArgs, null)
     } else {
         val sortOrder = "$sortColumn DESC LIMIT $limit"

@@ -27,7 +27,7 @@ fun ExifInterface.copyTo(destination: ExifInterface, copyOrientation: Boolean = 
         ExifInterface.TAG_GPS_TIMESTAMP,
         ExifInterface.TAG_IMAGE_LENGTH,
         ExifInterface.TAG_IMAGE_WIDTH,
-        ExifInterface.TAG_ISO_SPEED_RATINGS,
+        ExifInterface.TAG_PHOTOGRAPHIC_SENSITIVITY,
         ExifInterface.TAG_MAKE,
         ExifInterface.TAG_MODEL,
         ExifInterface.TAG_WHITE_BALANCE
@@ -72,7 +72,7 @@ fun ExifInterface.removeValues() {
         ExifInterface.TAG_GPS_TIMESTAMP,
         ExifInterface.TAG_IMAGE_LENGTH,
         ExifInterface.TAG_IMAGE_WIDTH,
-        ExifInterface.TAG_ISO_SPEED_RATINGS,
+        ExifInterface.TAG_PHOTOGRAPHIC_SENSITIVITY,
         ExifInterface.TAG_MAKE,
         ExifInterface.TAG_MODEL,
         ExifInterface.TAG_WHITE_BALANCE
@@ -113,7 +113,7 @@ fun ExifInterface.getExifProperties(): String {
         }
     }
 
-    getAttribute(ExifInterface.TAG_ISO_SPEED_RATINGS).let {
+    getAttribute(ExifInterface.TAG_PHOTOGRAPHIC_SENSITIVITY).let {
         if (it?.isNotEmpty() == true) {
             exifString += "ISO-$it"
         }

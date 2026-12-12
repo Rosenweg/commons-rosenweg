@@ -120,7 +120,9 @@ fun String.canModifyEXIF() = extensionsSupportingEXIF.any { endsWith(it, true) }
 
 fun String.getCompressionFormat() = when (getFilenameExtension().lowercase(Locale.getDefault())) {
     "png" -> Bitmap.CompressFormat.PNG
-    "webp" -> Bitmap.CompressFormat.WEBP
+    // Bewusst das alte WEBP: es wählt je nach Qualität (100 = verlustfrei) selbst; WEBP_LOSSY/LOSSLESS
+    // bräuchten die Qualität hier und gibt es erst ab Android 11.
+    "webp" -> @Suppress("DEPRECATION") Bitmap.CompressFormat.WEBP
     else -> Bitmap.CompressFormat.JPEG
 }
 
