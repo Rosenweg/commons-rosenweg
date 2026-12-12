@@ -6,7 +6,7 @@ import android.os.Handler
 import android.provider.Settings
 import android.util.AttributeSet
 import android.widget.RelativeLayout
-import androidx.biometric.auth.AuthPromptHost
+import androidx.fragment.app.FragmentActivity
 import com.github.ajalt.reprint.core.AuthenticationFailureReason
 import com.github.ajalt.reprint.core.AuthenticationListener
 import com.github.ajalt.reprint.core.Reprint
@@ -41,7 +41,7 @@ class FingerprintTab(context: Context, attrs: AttributeSet) : RelativeLayout(con
         requiredHash: String,
         listener: HashListener,
         scrollView: MyScrollView?,
-        biometricPromptHost: AuthPromptHost,
+        biometricPromptHost: FragmentActivity,
         showBiometricAuthentication: Boolean
     ) {
         hashListener = listener

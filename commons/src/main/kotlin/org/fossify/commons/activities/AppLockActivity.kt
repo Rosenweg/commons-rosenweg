@@ -4,7 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.addCallback
-import androidx.biometric.auth.AuthPromptHost
+import androidx.fragment.app.FragmentActivity
 import org.fossify.commons.R
 import org.fossify.commons.adapters.AppLockAdapter
 import org.fossify.commons.databinding.ActivityAppLockBinding
@@ -45,7 +45,7 @@ class AppLockActivity : EdgeToEdgeActivity(), HashListener {
             requiredHash = baseConfig.appPasswordHash,
             hashListener = this,
             viewPager = binding.viewPager,
-            biometricPromptHost = AuthPromptHost(this),
+            biometricPromptHost = this,
             showBiometricIdTab = isBiometricAuthSupported(),
             showBiometricAuthentication = baseConfig.appProtectionType == PROTECTION_FINGERPRINT && isRPlus()
         )

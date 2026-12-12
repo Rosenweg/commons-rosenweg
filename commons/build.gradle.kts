@@ -107,7 +107,7 @@ dependencies {
     implementation(libs.androidx.documentfile)
     implementation(libs.androidx.swiperefreshlayout)
     implementation(libs.androidx.exifinterface)
-    implementation(libs.androidx.biometric.ktx)
+    implementation(libs.androidx.biometric)
     implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.startup)
     implementation(libs.ez.vcard)
