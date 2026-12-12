@@ -143,7 +143,7 @@ fun CustomIntervalPickerAlertDialog(
         DialogSurface {
             Box {
                 Column(
-                    modifier = modifier
+                    modifier = Modifier
                         .padding(bottom = 64.dp)
                         .verticalScroll(rememberScrollState())
                 ) {

@@ -66,6 +66,9 @@ class ChangeViewTypeDialog(val activity: BaseSimpleActivity, val callback: () ->
 @Immutable
 data class ViewType(val title: String, val type: Int)
 
+// Oeffentliche API: Aufrufer (auch andere Apps) uebergeben den Ereignis-Callback als Trailing-Lambda;
+// eine neue Parameter-Reihenfolge wuerde sie brechen. Seit BasicAlertDialog meldet compose-rules das neu.
+@Suppress("LambdaParameterEventTrailing")
 @Composable
 fun ChangeViewTypeAlertDialog(
     alertDialogState: AlertDialogState,
