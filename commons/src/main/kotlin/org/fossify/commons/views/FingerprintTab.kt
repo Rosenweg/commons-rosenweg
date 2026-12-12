@@ -3,6 +3,7 @@ package org.fossify.commons.views
 import android.content.Context
 import android.content.Intent
 import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.util.AttributeSet
 import android.widget.RelativeLayout
@@ -19,7 +20,7 @@ import org.fossify.commons.interfaces.SecurityTab
 
 class FingerprintTab(context: Context, attrs: AttributeSet) : RelativeLayout(context, attrs), SecurityTab {
     private val RECHECK_PERIOD = 3000L
-    private val registerHandler = Handler()
+    private val registerHandler = Handler(Looper.getMainLooper())
 
     lateinit var hashListener: HashListener
 

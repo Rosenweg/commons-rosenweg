@@ -11,7 +11,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -96,7 +96,10 @@ class WritePermissionDialog(activity: Activity, val writePermissionDialogMode: W
                 dialogTitle = R.string.confirm_folder_access_title
                 val humanizedPath = activity.humanizePath(writePermissionDialogMode.path)
                 otgView.writePermissionsDialogOtgText.text =
-                    Html.fromHtml(activity.getString(R.string.confirm_storage_access_android_text_specific, humanizedPath))
+                    Html.fromHtml(
+                        activity.getString(R.string.confirm_storage_access_android_text_specific, humanizedPath),
+                        Html.FROM_HTML_MODE_LEGACY
+                    )
                 glide.load(R.drawable.img_write_storage_sdk_30).transition(crossFade).into(otgView.writePermissionsDialogOtgImage)
 
                 otgView.writePermissionsDialogOtgImage.setOnClickListener {
@@ -106,7 +109,10 @@ class WritePermissionDialog(activity: Activity, val writePermissionDialogMode: W
 
             WritePermissionDialogMode.CreateDocumentSDK30 -> {
                 dialogTitle = R.string.confirm_folder_access_title
-                otgView.writePermissionsDialogOtgText.text = Html.fromHtml(activity.getString(R.string.confirm_create_doc_for_new_folder_text))
+                otgView.writePermissionsDialogOtgText.text = Html.fromHtml(
+                    activity.getString(R.string.confirm_create_doc_for_new_folder_text),
+                    Html.FROM_HTML_MODE_LEGACY
+                )
                 glide.load(R.drawable.img_write_storage_create_doc_sdk_30).transition(crossFade).into(otgView.writePermissionsDialogOtgImage)
 
                 otgView.writePermissionsDialogOtgImage.setOnClickListener {
@@ -138,6 +144,9 @@ class WritePermissionDialog(activity: Activity, val writePermissionDialogMode: W
     }
 }
 
+// Oeffentliche API: Aufrufer (auch andere Apps) uebergeben den Ereignis-Callback als Trailing-Lambda;
+// eine neue Parameter-Reihenfolge wuerde sie brechen. Seit BasicAlertDialog meldet compose-rules das neu.
+@Suppress("LambdaParameterEventTrailing")
 @Composable
 fun WritePermissionAlertDialog(
     alertDialogState: AlertDialogState,
@@ -152,7 +161,7 @@ fun WritePermissionAlertDialog(
             dialogTitle = R.string.confirm_storage_access_title
         )
     }
-    AlertDialog(
+    BasicAlertDialog(
         onDismissRequest = alertDialogState::hide andThen onCancelCallback,
         modifier = modifier
             .fillMaxWidth(0.9f),
@@ -161,7 +170,7 @@ fun WritePermissionAlertDialog(
         DialogSurface {
             Box {
                 Column(
-                    modifier = modifier
+                    modifier = Modifier
                         .padding(bottom = 64.dp)
                         .verticalScroll(rememberScrollState())
                 ) {

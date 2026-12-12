@@ -13,6 +13,7 @@ import android.content.res.Configuration
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.PorterDuff
+import android.graphics.PorterDuffColorFilter
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -333,7 +334,7 @@ abstract class BaseSimpleActivity : EdgeToEdgeActivity() {
             searchMenuItem?.actionView
                 ?.findViewById<View>(androidx.appcompat.R.id.search_plate)
                 ?.apply {
-                    background.setColorFilter(contrastColor, PorterDuff.Mode.MULTIPLY)
+                    background.colorFilter = PorterDuffColorFilter(contrastColor, PorterDuff.Mode.MULTIPLY)
                 }
         }
     }

@@ -41,7 +41,7 @@ class DonateDialog(val activity: Activity, onShown: () -> Unit = {}) {
         val view = DialogDonateBinding.inflate(activity.layoutInflater, null, false).apply {
             dialogDonateImage.applyColorFilter(activity.getProperTextColor())
             val messageId = if (isGooglePlayBuild) R.string.donate_short else R.string.donation_prompt
-            dialogDonateText.text = Html.fromHtml(activity.getString(messageId))
+            dialogDonateText.text = Html.fromHtml(activity.getString(messageId), Html.FROM_HTML_MODE_LEGACY)
             dialogDonateText.movementMethod = LinkMovementMethod.getInstance()
             dialogDonateImage.setOnClickListener {
                 activity.openDonationOptions()

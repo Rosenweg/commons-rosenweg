@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -135,7 +135,7 @@ fun CustomIntervalPickerAlertDialog(
 
     val (selected, setSelected) = remember { mutableStateOf(initiallySelected) }
 
-    AlertDialog(
+    BasicAlertDialog(
         modifier = modifier.fillMaxWidth(0.95f),
         onDismissRequest = alertDialogState::hide,
         properties = DialogProperties(usePlatformDefaultWidth = false)
@@ -143,7 +143,7 @@ fun CustomIntervalPickerAlertDialog(
         DialogSurface {
             Box {
                 Column(
-                    modifier = modifier
+                    modifier = Modifier
                         .padding(bottom = 64.dp)
                         .verticalScroll(rememberScrollState())
                 ) {

@@ -10,7 +10,6 @@
     <ID>ComplexCondition:BaseSimpleActivity.kt$BaseSimpleActivity$requestCode == SELECT_EXPORT_SETTINGS_FILE_INTENT &amp;&amp; resultCode == RESULT_OK &amp;&amp; resultData != null &amp;&amp; resultData.data != null</ID>
     <ID>ComplexCondition:Contact.kt$Contact$firstValue.isEmpty() &amp;&amp; firstName.isEmpty() &amp;&amp; middleName.isEmpty() &amp;&amp; surname.isEmpty()</ID>
     <ID>ComplexCondition:Contact.kt$Contact$secondValue.isEmpty() &amp;&amp; other.firstName.isEmpty() &amp;&amp; other.middleName.isEmpty() &amp;&amp; other.surname.isEmpty()</ID>
-    <ID>ComplexCondition:CustomizationActivity.kt$CustomizationActivity$curTextColor == getColor(value.textColorId) &amp;&amp; curBackgroundColor == getColor(value.backgroundColorId) &amp;&amp; curPrimaryColor == getColor(value.primaryColorId) &amp;&amp; curAppIconColor == getColor(value.appIconColorId)</ID>
     <ID>ComplexCondition:FilePickerDialog.kt$FilePickerDialog$!containsDirectory(items) &amp;&amp; !mFirstUpdate &amp;&amp; !pickFile &amp;&amp; !showFAB</ID>
     <ID>ComplexCondition:FilePickerDialog.kt$FilePickerDialog$(pickFile &amp;&amp; document.isFile) || (!pickFile &amp;&amp; document.isDirectory)</ID>
     <ID>ComplexCondition:FilePickerDialog.kt$FilePickerDialog$(pickFile &amp;&amp; file.isFile) || (!pickFile &amp;&amp; file.isDirectory)</ID>
@@ -1023,8 +1022,6 @@
     <ID>MaxLineLength:BaseSimpleActivity.kt$BaseSimpleActivity$getConflictResolution(it, newFile.absolutePath) == CONFLICT_SKIP -&gt; fileCountToCopy--</ID>
     <ID>MaxLineLength:BaseSimpleActivity.kt$BaseSimpleActivity$if</ID>
     <ID>MaxLineLength:BaseSimpleActivity.kt$BaseSimpleActivity$}</ID>
-    <ID>MaxLineLength:BaseSplashActivity.kt$BaseSplashActivity$resources.getColor(if (isUsingSystemDarkTheme) R.color.theme_dark_background_color else R.color.theme_light_background_color)</ID>
-    <ID>MaxLineLength:BaseSplashActivity.kt$BaseSplashActivity$textColor = resources.getColor(if (isUsingSystemDarkTheme) R.color.theme_dark_text_color else R.color.theme_light_text_color)</ID>
     <ID>MaxLineLength:BlockedNumber.kt$BlockedNumber$data</ID>
     <ID>MaxLineLength:BottomActionMenuItemPopup.kt$BottomActionMenuItemPopup$childLayoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)</ID>
     <ID>MaxLineLength:BottomActionMenuItemPopup.kt$BottomActionMenuItemPopup$private</ID>
@@ -1277,7 +1274,6 @@
     <ID>MaxLineLength:VcfExporter.kt$VcfExporter$val</ID>
     <ID>MaxLineLength:VcfExporter.kt$VcfExporter$val photoByteArray = MediaStore.Images.Media.getBitmap(activity.contentResolver, Uri.parse(contact.thumbnailUri)).getByteArray()</ID>
     <ID>MaxLineLength:WritePermissionDialog.kt$.</ID>
-    <ID>MaxLineLength:WritePermissionDialog.kt$WritePermissionDialog$Html.fromHtml(activity.getString(R.string.confirm_storage_access_android_text_specific, humanizedPath))</ID>
     <ID>MaxLineLength:WritePermissionDialog.kt$WritePermissionDialog$class</ID>
     <ID>MaxLineLength:WritePermissionDialog.kt$WritePermissionDialog$glide.load(R.drawable.img_write_storage).transition(crossFade).into(sdCardView.writePermissionsDialogImage)</ID>
     <ID>MaxLineLength:WritePermissionDialog.kt$WritePermissionDialog$glide.load(R.drawable.img_write_storage_create_doc_sdk_30).transition(crossFade).into(otgView.writePermissionsDialogOtgImage)</ID>
@@ -1285,7 +1281,6 @@
     <ID>MaxLineLength:WritePermissionDialog.kt$WritePermissionDialog$glide.load(R.drawable.img_write_storage_sd).transition(crossFade).into(sdCardView.writePermissionsDialogImageSd)</ID>
     <ID>MaxLineLength:WritePermissionDialog.kt$WritePermissionDialog$glide.load(R.drawable.img_write_storage_sdk_30).transition(crossFade).into(otgView.writePermissionsDialogOtgImage)</ID>
     <ID>MaxLineLength:WritePermissionDialog.kt$WritePermissionDialog$if (writePermissionDialogMode == WritePermissionDialogMode.SdCard) sdCardView.root else otgView.root</ID>
-    <ID>MaxLineLength:WritePermissionDialog.kt$WritePermissionDialog$otgView.writePermissionsDialogOtgText.text = Html.fromHtml(activity.getString(R.string.confirm_create_doc_for_new_folder_text))</ID>
     <ID>MaxLineLength:WritePermissionDialog.kt$WritePermissionDialogModePreviewParameter$private</ID>
     <ID>MaxLineLength:WritePermissionDialog.kt$is WritePermissionDialog.WritePermissionDialogMode.OpenDocumentTreeSDK30</ID>
     <ID>MaxLineLength:WritePermissionDialog.kt$private</ID>

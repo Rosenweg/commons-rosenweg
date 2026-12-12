@@ -330,7 +330,7 @@ class SimpleContactsHelper(val context: Context) {
     }
 
     fun getColoredGroupIcon(title: String): Drawable {
-        val icon = context.resources.getDrawable(R.drawable.ic_group_circle_bg)
+        val icon = context.resources.getDrawable(R.drawable.ic_group_circle_bg, null)
         val bgColor = letterBackgroundColors[Math.abs(title.hashCode()) % letterBackgroundColors.size].toInt()
         (icon as LayerDrawable).findDrawableByLayerId(R.id.attendee_circular_background).applyColorFilter(bgColor)
         return icon

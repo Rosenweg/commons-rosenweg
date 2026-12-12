@@ -399,6 +399,8 @@ class ContactsHelper(val context: Context) {
         return addresses
     }
 
+    // kein Ersatz in Android, Altdaten lesen (ContactsContract IM ohne Nachfolger entfernt)
+    @Suppress("DEPRECATION")
     private fun getIMs(contactId: Int? = null): SparseArray<ArrayList<IM>> {
         val IMs = SparseArray<ArrayList<IM>>()
         val uri = Data.CONTENT_URI
@@ -1035,6 +1037,8 @@ class ContactsHelper(val context: Context) {
             }
 
             // delete IMs
+            // kein Ersatz in Android, Altdaten lesen (ContactsContract IM ohne Nachfolger entfernt)
+            @Suppress("DEPRECATION")
             ContentProviderOperation.newDelete(Data.CONTENT_URI).apply {
                 val selection = "${Data.RAW_CONTACT_ID} = ? AND ${Data.MIMETYPE} = ? "
                 val selectionArgs = arrayOf(contact.id.toString(), CommonDataKinds.Im.CONTENT_ITEM_TYPE)
@@ -1043,6 +1047,8 @@ class ContactsHelper(val context: Context) {
             }
 
             // add IMs
+            // kein Ersatz in Android, Altdaten lesen (ContactsContract IM ohne Nachfolger entfernt)
+            @Suppress("DEPRECATION")
             contact.IMs.forEach {
                 ContentProviderOperation.newInsert(Data.CONTENT_URI).apply {
                     withValue(Data.RAW_CONTACT_ID, contact.id)
@@ -1336,6 +1342,8 @@ class ContactsHelper(val context: Context) {
             }
 
             // IMs
+            // kein Ersatz in Android, Altdaten lesen (ContactsContract IM ohne Nachfolger entfernt)
+            @Suppress("DEPRECATION")
             contact.IMs.forEach {
                 ContentProviderOperation.newInsert(Data.CONTENT_URI).apply {
                     withValueBackReference(Data.RAW_CONTACT_ID, 0)

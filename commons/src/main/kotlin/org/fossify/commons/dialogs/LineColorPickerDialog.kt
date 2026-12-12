@@ -7,7 +7,7 @@ import android.widget.FrameLayout
 import androidx.annotation.ColorInt
 import androidx.appcompat.app.AlertDialog
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
@@ -54,7 +54,7 @@ class LineColorPickerDialog(
     private var wasDimmedBackgroundRemoved = false
     private var dialog: AlertDialog? = null
     private var view = DialogLineColorPickerBinding.inflate(activity.layoutInflater, null, false)
-    private val defaultColorValue = activity.resources.getColor(R.color.color_primary)
+    private val defaultColorValue = activity.resources.getColor(R.color.color_primary, null)
 
     init {
         view.apply {
@@ -173,6 +173,9 @@ class LineColorPickerDialog(
     private fun getColors(id: Int) = activity.resources.getIntArray(id).toCollection(ArrayList())
 }
 
+// Oeffentliche API: Aufrufer (auch andere Apps) uebergeben den Ereignis-Callback als Trailing-Lambda;
+// eine neue Parameter-Reihenfolge wuerde sie brechen. Seit BasicAlertDialog meldet compose-rules das neu.
+@Suppress("LambdaParameterEventTrailing")
 @Composable
 fun LineColorPickerAlertDialog(
     alertDialogState: AlertDialogState,
@@ -191,7 +194,7 @@ fun LineColorPickerAlertDialog(
     val defaultColor = remember {
         ContextCompat.getColor(context, R.color.color_primary)
     }
-    AlertDialog(
+    BasicAlertDialog(
         modifier = modifier,
         onDismissRequest = alertDialogState::hide,
         properties = DialogProperties(usePlatformDefaultWidth = false)

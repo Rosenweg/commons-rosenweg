@@ -136,6 +136,8 @@ class VcfExporter {
                     card.addAddress(address)
                 }
 
+                // kein Ersatz in Android, Altdaten lesen (ContactsContract IM ohne Nachfolger entfernt)
+                @Suppress("DEPRECATION")
                 contact.IMs.forEach {
                     val impp = when (it.type) {
                         Im.PROTOCOL_AIM -> Impp.aim(it.value)
