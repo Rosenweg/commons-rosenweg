@@ -73,6 +73,57 @@ runs:
             filtern(settings.pluginManagement.repositories)
         }
         GRADLE
+    # Eigene Linux-Runner (CT 140/145): Maven-Quellen ueber den internen Paket-Proxy (CT 151
+    # paket-proxy, Reposilite; Betrieb Rosenweg/Website paket-proxy/README.md). Maven Central
+    # drosselt unsere gemeinsame IPv4 je Datei (HTTP 429, Robolectric nativeruntime 159 MB).
+    # Das Init-Script kommt ins aktive GRADLE_USER_HOME (auf den eigenen Runnern je Runner gesetzt,
+    # nicht ~/.gradle). GitHub-gehostete Runner laden weiter direkt.
+    - name: Paket-Proxy (nur eigene Runner)
+      if: runner.environment == 'self-hosted' && runner.os == 'Linux'
+      shell: bash
+      env:
+        PROXY: http://100.64.2.71
+      run: |
+        set -euo pipefail
+        if ! curl -fsS -m 10 -o /dev/null "$PROXY/gesund"; then
+          echo "::warning::Paket-Proxy $PROXY nicht erreichbar - Gradle laedt direkt."
+          exit 0
+        fi
+        d="${GRADLE_USER_HOME:-$HOME/.gradle}/init.d"; mkdir -p "$d"
+        sed "s#PAKET_PROXY_URL#$PROXY#" > "$d/paket-proxy.gradle" <<'GRADLE'
+        // Paket-Proxy der eigenen Runner (CT 151 paket-proxy, Rosenweg/Website paket-proxy/README.md).
+        // Leitet die oeffentlichen Maven-Quellen 1:1 auf die Spiegel des Proxys um; Reihenfolge und
+        // content-Filter der Repos bleiben, Rosenweg-Pakete (GitHub Packages) bleiben unberuehrt.
+        def proxy = 'PAKET_PROXY_URL'
+        def ziele = [
+            'https://repo.maven.apache.org/maven2'                         : 'central',
+            'https://repo1.maven.org/maven2'                               : 'central',
+            'https://maven-central.storage-download.googleapis.com/maven2' : 'central',
+            'https://dl.google.com/dl/android/maven2'                      : 'google',
+            'https://maven.google.com'                                     : 'google',
+            'https://plugins.gradle.org/m2'                                : 'gradle-plugins',
+            'https://jitpack.io'                                           : 'jitpack',
+        ]
+        def umleiten = { repos ->
+            repos.withType(MavenArtifactRepository).configureEach { r ->
+                def ziel = ziele[r.url.toString().replaceAll('/+$', '')]
+                if (ziel) {
+                    r.url = "$proxy/$ziel"
+                    r.allowInsecureProtocol = proxy.startsWith('http:')
+                }
+            }
+        }
+        beforeSettings { s ->
+            umleiten(s.pluginManagement.repositories)
+            umleiten(s.dependencyResolutionManagement.repositories)
+            umleiten(s.buildscript.repositories)
+        }
+        allprojects { p ->
+            umleiten(p.buildscript.repositories)
+            umleiten(p.repositories)
+        }
+        GRADLE
+        echo "Paket-Proxy $PROXY: Gradle-Init-Script in $d"
     # Plugins und Wrapper vorab holen, mit Wiederholung: bei vielen parallelen Jobs scheitert das
     # Aufloesen der Gradle-Plugins gelegentlich am Netz ("Plugin ... was not found"). So bleibt rot
     # fuer echte Fehler reserviert.
