@@ -3,9 +3,9 @@ package org.fossify.commons.asynctasks
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.ContentValues
-import android.os.AsyncTask
 import android.os.Handler
 import android.os.Looper
+import android.os.Process
 import android.provider.MediaStore
 import androidx.core.app.NotificationCompat
 import androidx.core.util.Pair
@@ -23,11 +23,70 @@ import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
 import java.lang.ref.WeakReference
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 
 class CopyMoveTask(
     val activity: BaseSimpleActivity, val copyOnly: Boolean, val copyMediaOnly: Boolean, val conflictResolutions: LinkedHashMap<String, Int>,
     listener: CopyMoveListener, val copyHidden: Boolean
-) : AsyncTask<Pair<ArrayList<FileDirItem>, String>, Void, Boolean>() {
+) {
+    /*
+     * Ersatz für das veraltete AsyncTask mit demselben Ablauf:
+     * - Hintergrundarbeit nacheinander auf einem gemeinsamen Arbeits-Thread (wie AsyncTask.SERIAL_EXECUTOR),
+     * - Ergebnis danach auf dem Haupt-Thread, ausser die Aufgabe wurde inzwischen mit cancel() abgebrochen,
+     * - Ausnahmen im Hintergrund werden wie bei AsyncTask nicht verschluckt.
+     */
+    companion object {
+        private const val NOTIFICATION_CHANNEL_ID = "Copy/Move"
+
+        private val SERIAL_EXECUTOR = ThreadPoolExecutor(1, 1, 30, TimeUnit.SECONDS, LinkedBlockingQueue()).apply {
+            allowCoreThreadTimeOut(true)
+        }
+    }
+
+    private val mStarted = AtomicBoolean(false)
+    private val mCancelled = AtomicBoolean(false)
+    private val mWorkerLock = Any()
+    private var mWorkerThread: Thread? = null
+    private val mMainHandler = Handler(Looper.getMainLooper())
+
+    fun execute(vararg params: Pair<ArrayList<FileDirItem>, String>): CopyMoveTask {
+        check(mStarted.compareAndSet(false, true)) { "Cannot execute task: the task has already been executed" }
+        SERIAL_EXECUTOR.execute {
+            synchronized(mWorkerLock) { mWorkerThread = Thread.currentThread() }
+            Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
+            val result = try {
+                doInBackground(*params)
+            } finally {
+                synchronized(mWorkerLock) {
+                    mWorkerThread = null
+                    // Unterbrechung durch cancel(true) nicht an die nächste Aufgabe auf diesem Thread weitergeben
+                    Thread.interrupted()
+                }
+            }
+            mMainHandler.post {
+                if (!mCancelled.get()) {
+                    onPostExecute(result)
+                }
+            }
+        }
+        return this
+    }
+
+    fun cancel(mayInterruptIfRunning: Boolean): Boolean {
+        if (!mCancelled.compareAndSet(false, true)) {
+            return false
+        }
+        if (mayInterruptIfRunning) {
+            synchronized(mWorkerLock) { mWorkerThread?.interrupt() }
+        }
+        return true
+    }
+
+    fun isCancelled() = mCancelled.get()
+
     private val INITIAL_PROGRESS_DELAY = 3000L
     private val PROGRESS_RECHECK_INTERVAL = 500L
 
@@ -50,10 +109,10 @@ class CopyMoveTask(
 
     init {
         mListener = WeakReference(listener)
-        mNotificationBuilder = NotificationCompat.Builder(activity)
+        mNotificationBuilder = NotificationCompat.Builder(activity, NOTIFICATION_CHANNEL_ID)
     }
 
-    override fun doInBackground(vararg params: Pair<ArrayList<FileDirItem>, String>): Boolean {
+    private fun doInBackground(vararg params: Pair<ArrayList<FileDirItem>, String>): Boolean {
         if (params.isEmpty()) {
             return false
         }
@@ -106,7 +165,7 @@ class CopyMoveTask(
         return true
     }
 
-    override fun onPostExecute(success: Boolean) {
+    private fun onPostExecute(success: Boolean) {
         if (activity.isFinishing || activity.isDestroyed) {
             return
         }
@@ -124,7 +183,7 @@ class CopyMoveTask(
     }
 
     private fun initProgressNotification() {
-        val channelId = "Copy/Move"
+        val channelId = NOTIFICATION_CHANNEL_ID
         val title = activity.getString(if (copyOnly) R.string.copying else R.string.moving)
         if (isOreoPlus()) {
             val importance = NotificationManager.IMPORTANCE_LOW
