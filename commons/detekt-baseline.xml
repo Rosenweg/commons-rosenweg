@@ -965,7 +965,6 @@
     <ID>MaxLineLength:ActionMenu.kt$ActionItem(R.string.export_blocked_numbers, doAction = { }, overflowMode = OverflowMode.ALWAYS_OVERFLOW)</ID>
     <ID>MaxLineLength:ActionMenu.kt$ActionMenu(items = actionMenus, numIcons = 2, isMenuVisible = true, onMenuToggle = { }, iconsColor = Color.Black)</ID>
     <ID>MaxLineLength:ActionMenu.kt$Icon(imageVector = Icons.Default.MoreVert, contentDescription = stringResource(id = R.string.more_options))</ID>
-    <ID>MaxLineLength:ActionMenu.kt$positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(spacingBetweenTooltipAndAnchor = 18.dp)</ID>
     <ID>MaxLineLength:Activity.kt$// if we are renaming multiple files at once, we should give the Android 30+ permission dialog all uris together, not one by one</ID>
     <ID>MaxLineLength:Activity.kt$&lt;no name provided&gt;$override</ID>
     <ID>MaxLineLength:Activity.kt$&lt;no name provided&gt;$val isCanceledByUser = errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON || errorCode == BiometricPrompt.ERROR_USER_CANCELED</ID>
@@ -1316,7 +1315,6 @@
     <ID>NestedBlockDepth:Context.kt$@RequiresApi(Build.VERSION_CODES.O) fun Context.queryCursor( uri: Uri, projection: Array&lt;String&gt;, queryArgs: Bundle, showErrors: Boolean = false, callback: (cursor: Cursor) -&gt; Unit )</ID>
     <ID>NestedBlockDepth:Context.kt$fun Context.getDataColumn(uri: Uri, selection: String? = null, selectionArgs: Array&lt;String&gt;? = null): String?</ID>
     <ID>NestedBlockDepth:Context.kt$fun Context.queryCursor( uri: Uri, projection: Array&lt;String&gt;, selection: String? = null, selectionArgs: Array&lt;String&gt;? = null, sortOrder: String? = null, showErrors: Boolean = false, callback: (cursor: Cursor) -&gt; Unit )</ID>
-    <ID>NestedBlockDepth:CopyMoveTask.kt$CopyMoveTask$override fun doInBackground(vararg params: Pair&lt;ArrayList&lt;FileDirItem&gt;, String&gt;): Boolean</ID>
     <ID>NestedBlockDepth:ExternalStorageProviderHack.kt$ExternalStorageProviderHack$fun transformQueryResult(rootDocId: String, uri: Uri, cursor: Cursor): Cursor</ID>
     <ID>NestedBlockDepth:File.kt$private fun getDirectoryFileCount(dir: File, countHiddenItems: Boolean): Int</ID>
     <ID>NestedBlockDepth:File.kt$private fun getDirectorySize(dir: File, countHiddenItems: Boolean): Long</ID>
@@ -1414,7 +1412,6 @@
     <ID>TooManyFunctions:Context-styling.kt$org.fossify.commons.extensions.Context-styling.kt</ID>
     <ID>TooManyFunctions:Context.kt$org.fossify.commons.extensions.Context.kt</ID>
     <ID>TooManyFunctions:Converters.kt$Converters</ID>
-    <ID>TooManyFunctions:CopyMoveTask.kt$CopyMoveTask : AsyncTask</ID>
     <ID>TooManyFunctions:CustomIntervalPickerDialog.kt$org.fossify.commons.dialogs.CustomIntervalPickerDialog.kt</ID>
     <ID>TooManyFunctions:CustomizationActivity.kt$CustomizationActivity : BaseSimpleActivity</ID>
     <ID>TooManyFunctions:File.kt$org.fossify.commons.extensions.File.kt</ID>

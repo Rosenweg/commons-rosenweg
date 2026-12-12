@@ -1,5 +1,6 @@
 package org.fossify.commons.compose.settings
 
+import org.fossify.commons.compose.components.RosenwegListItem
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
@@ -32,7 +33,7 @@ fun SettingsCheckBoxComponent(
     val interactionSource = rememberMutableInteractionSource()
     val indication = LocalIndication.current
 
-    ListItem(
+    RosenwegListItem(
         modifier = modifier
             .fillMaxWidth()
             .clickable(

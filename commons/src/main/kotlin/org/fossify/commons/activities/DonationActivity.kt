@@ -1,9 +1,12 @@
 package org.fossify.commons.activities
 
+import android.content.ClipData
 import android.os.Bundle
 import androidx.activity.compose.setContent
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
+import kotlinx.coroutines.launch
 import org.fossify.commons.R
 import org.fossify.commons.compose.extensions.enableEdgeToEdgeSimple
 import org.fossify.commons.compose.screens.DonationScreen
@@ -22,7 +25,8 @@ class DonationActivity : BaseComposeActivity() {
         @Suppress("UNREACHABLE_CODE")
         enableEdgeToEdgeSimple()
         setContent {
-            val clipboardManager = LocalClipboardManager.current
+            val clipboard = LocalClipboard.current
+            val scope = rememberCoroutineScope()
             AppThemeSurface {
                 DonationScreen(
                     donationOptions = FossifyDonationPlatforms,
@@ -30,7 +34,8 @@ class DonationActivity : BaseComposeActivity() {
                     goBack = ::finish,
                     openWebsite = ::openWebsiteIntent,
                     copyToClipboard = {
-                        clipboardManager.setText(AnnotatedString(it))
+                        // Gleiches Label wie das frühere ClipboardManager.setText
+                        scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("plain text", it))) }
                         toast(R.string.value_copied_to_clipboard)
                     },
                 )

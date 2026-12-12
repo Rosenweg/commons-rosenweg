@@ -2,7 +2,7 @@ package org.fossify.commons.compose.screens
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.ListItem
+import org.fossify.commons.compose.components.RosenwegListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -33,7 +33,7 @@ internal fun FAQScreen(
     ) {
         itemsIndexed(faqItems) { index, faqItem ->
             Column(modifier = Modifier.fillMaxWidth()) {
-                ListItem(
+                RosenwegListItem(
                     headlineContent = {
                         val text = if (faqItem.title is Int) stringResource(faqItem.title) else faqItem.title as String
                         Text(

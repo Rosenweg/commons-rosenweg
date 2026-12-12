@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
+import org.fossify.commons.compose.components.RosenwegListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -115,7 +115,7 @@ fun DonationListItem(
     onClick: () -> Unit,
     onCopyClick: () -> Unit,
 ) {
-    ListItem(
+    RosenwegListItem(
         modifier = Modifier
             .clickable(onClick = onClick),
         headlineContent = {
