@@ -3,10 +3,13 @@ package org.fossify.commons.extensions
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.PorterDuff
+import android.graphics.PorterDuffColorFilter
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 
-fun Drawable.applyColorFilter(color: Int) = mutate().setColorFilter(color, PorterDuff.Mode.SRC_IN)
+fun Drawable.applyColorFilter(color: Int) {
+    mutate().colorFilter = PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN)
+}
 
 fun Drawable.convertToBitmap(): Bitmap {
     val bitmap = if (intrinsicWidth <= 0 || intrinsicHeight <= 0) {
