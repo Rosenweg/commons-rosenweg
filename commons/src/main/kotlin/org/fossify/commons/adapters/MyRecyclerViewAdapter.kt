@@ -271,7 +271,7 @@ abstract class MyRecyclerViewAdapter(val activity: BaseSimpleActivity, val recyc
 
         if (add) {
             DividerItemDecoration(activity, DividerItemDecoration.VERTICAL).apply {
-                setDrawable(resources.getDrawable(R.drawable.divider))
+                setDrawable(resources.getDrawable(R.drawable.divider, null))
                 recyclerView.addItemDecoration(this)
             }
         }

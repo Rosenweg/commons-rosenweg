@@ -54,7 +54,7 @@ class LineColorPickerDialog(
     private var wasDimmedBackgroundRemoved = false
     private var dialog: AlertDialog? = null
     private var view = DialogLineColorPickerBinding.inflate(activity.layoutInflater, null, false)
-    private val defaultColorValue = activity.resources.getColor(R.color.color_primary)
+    private val defaultColorValue = activity.resources.getColor(R.color.color_primary, null)
 
     init {
         view.apply {

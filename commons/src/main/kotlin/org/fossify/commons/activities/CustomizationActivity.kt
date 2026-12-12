@@ -412,10 +412,10 @@ class CustomizationActivity : BaseSimpleActivity() {
         resources.apply {
             for ((key, value) in predefinedThemes
                 .filter { it.key != THEME_CUSTOM && !istSystemWahl(it.key) }) {
-                if (curTextColor == getColor(value.textColorId) &&
-                    curBackgroundColor == getColor(value.backgroundColorId) &&
-                    curPrimaryColor == getColor(value.primaryColorId) &&
-                    curAppIconColor == getColor(value.appIconColorId)
+                if (curTextColor == getColor(value.textColorId, null) &&
+                    curBackgroundColor == getColor(value.backgroundColorId, null) &&
+                    curPrimaryColor == getColor(value.primaryColorId, null) &&
+                    curAppIconColor == getColor(value.appIconColorId, null)
                 ) {
                     themeId = key
                 }
@@ -913,23 +913,23 @@ class CustomizationActivity : BaseSimpleActivity() {
     }
 
     private fun getCurrentTextColor() = when (binding.customizationTheme.value) {
-        getMaterialYouString() -> resources.getColor(R.color.you_neutral_text_color)
+        getMaterialYouString() -> resources.getColor(R.color.you_neutral_text_color, null)
         else -> curTextColor
     }
 
     private fun getCurrentBackgroundColor() = when (binding.customizationTheme.value) {
-        getMaterialYouString() -> resources.getColor(R.color.you_background_color)
+        getMaterialYouString() -> resources.getColor(R.color.you_background_color, null)
         else -> curBackgroundColor
     }
 
     private fun getCurrentPrimaryColor() = when (binding.customizationTheme.value) {
-        getMaterialYouString() -> resources.getColor(R.color.you_primary_color)
+        getMaterialYouString() -> resources.getColor(R.color.you_primary_color, null)
         else -> curPrimaryColor
     }
 
     private fun getCurrentTopBarColor() = when {
         binding.customizationTheme.value == getMaterialYouString() -> {
-            resources.getColor(R.color.you_status_bar_color)
+            resources.getColor(R.color.you_status_bar_color, null)
         }
 
         isCurrentWhiteTheme() || isCurrentBlackAndWhiteTheme() -> curAccentColor

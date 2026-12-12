@@ -308,7 +308,7 @@ fun Context.getBottomNavigationBackgroundColor(): Int {
     val baseColor = baseConfig.backgroundColor
     val bottomColor = when {
         isDynamicTheme() -> resources.getColor(R.color.you_status_bar_color, theme)
-        baseColor == Color.WHITE -> resources.getColor(R.color.bottom_tabs_light_background)
+        baseColor == Color.WHITE -> resources.getColor(R.color.bottom_tabs_light_background, null)
         else -> baseConfig.backgroundColor.lightenColor(4)
     }
     return bottomColor

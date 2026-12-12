@@ -288,7 +288,7 @@ abstract class MyRecyclerViewListAdapter<T>(
 
         if (add) {
             DividerItemDecoration(activity, DividerItemDecoration.VERTICAL).apply {
-                setDrawable(resources.getDrawable(R.drawable.divider))
+                setDrawable(resources.getDrawable(R.drawable.divider, null))
                 recyclerView.addItemDecoration(this)
             }
         }
