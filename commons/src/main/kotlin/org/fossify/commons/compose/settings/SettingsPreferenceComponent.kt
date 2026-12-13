@@ -3,7 +3,7 @@ package org.fossify.commons.compose.settings
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.ListItem
+import org.fossify.commons.compose.components.RosenwegListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,7 +27,7 @@ fun SettingsPreferenceComponent(
     preferenceValueColor: Color = preferenceValueColor(isEnabled = isPreferenceEnabled),
     preferenceLabelColor: Color = preferenceLabelColor(isEnabled = isPreferenceEnabled)
 ) {
-    ListItem(
+    RosenwegListItem(
         modifier = Modifier
             .fillMaxWidth()
             .combinedClickable(

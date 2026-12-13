@@ -3,9 +3,9 @@ package org.fossify.commons.extensions
 import android.content.Context
 import android.text.format.DateFormat
 import android.text.format.DateUtils
-import android.text.format.Time
 import org.fossify.commons.helpers.FileSizeFormatter
 import java.util.Calendar
+import java.util.GregorianCalendar
 import java.util.Locale
 
 fun Long.formatSize(): String = FileSizeFormatter.format(this)
@@ -50,13 +50,13 @@ fun Long.formatDateOrTime(
 }
 
 fun Long.isThisYear(): Boolean {
-    val time = Time()
-    time.set(this)
+    val time = GregorianCalendar()
+    time.timeInMillis = this
 
-    val thenYear = time.year
-    time.set(System.currentTimeMillis())
+    val thenYear = time.get(Calendar.YEAR)
+    time.timeInMillis = System.currentTimeMillis()
 
-    return (thenYear == time.year)
+    return (thenYear == time.get(Calendar.YEAR))
 }
 
 fun Long.toDayCode(format: String = "ddMMyy"): String {

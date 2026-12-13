@@ -48,6 +48,7 @@ import android.telecom.TelecomManager
 import android.telephony.PhoneNumberUtils
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.ImageView
 import android.widget.TextView
@@ -58,7 +59,6 @@ import androidx.biometric.BiometricManager
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.content.res.ResourcesCompat
-import androidx.core.os.bundleOf
 import androidx.core.text.BidiFormatter
 import androidx.exifinterface.media.ExifInterface
 import androidx.loader.content.CursorLoader
@@ -229,11 +229,11 @@ private fun Context.queryCursorDesc(
     limit: Int,
 ): Cursor? {
     return if (isRPlus()) {
-        val queryArgs = bundleOf(
-            ContentResolver.QUERY_ARG_LIMIT to limit,
-            ContentResolver.QUERY_ARG_SORT_DIRECTION to ContentResolver.QUERY_SORT_DIRECTION_DESCENDING,
-            ContentResolver.QUERY_ARG_SORT_COLUMNS to arrayOf(sortColumn),
-        )
+        val queryArgs = Bundle().apply {
+            putInt(ContentResolver.QUERY_ARG_LIMIT, limit)
+            putInt(ContentResolver.QUERY_ARG_SORT_DIRECTION, ContentResolver.QUERY_SORT_DIRECTION_DESCENDING)
+            putStringArray(ContentResolver.QUERY_ARG_SORT_COLUMNS, arrayOf(sortColumn))
+        }
         contentResolver.query(uri, projection, queryArgs, null)
     } else {
         val sortOrder = "$sortColumn DESC LIMIT $limit"
@@ -1065,14 +1065,33 @@ val Context.portrait get() = resources.configuration.orientation == Configuratio
 
 val Context.usableScreenSize: Point
     get() {
+        if (isRPlus()) {
+            // Ersatz laut Display.getSize(): aktuelle Fenstergrösse ohne Navigationsleiste/Notch
+            val metrics = windowManager.currentWindowMetrics
+            val insets = metrics.windowInsets.getInsetsIgnoringVisibility(
+                WindowInsets.Type.navigationBars() or WindowInsets.Type.displayCutout()
+            )
+            return Point(
+                metrics.bounds.width() - insets.left - insets.right,
+                metrics.bounds.height() - insets.top - insets.bottom
+            )
+        }
         val size = Point()
+        // Vor Android 11 gibt es keine WindowMetrics; der alte Weg ist dort der einzige.
+        @Suppress("DEPRECATION")
         windowManager.defaultDisplay.getSize(size)
         return size
     }
 
 val Context.realScreenSize: Point
     get() {
+        if (isRPlus()) {
+            val bounds = windowManager.maximumWindowMetrics.bounds
+            return Point(bounds.width(), bounds.height())
+        }
         val size = Point()
+        // Vor Android 11 gibt es keine WindowMetrics; der alte Weg ist dort der einzige.
+        @Suppress("DEPRECATION")
         windowManager.defaultDisplay.getRealSize(size)
         return size
     }

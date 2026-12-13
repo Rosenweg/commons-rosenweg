@@ -220,16 +220,21 @@ internal class AndroidSystemUiController(
     ) {
         statusBarDarkContentEnabled = darkIcons
 
-        window?.statusBarColor = when {
-            darkIcons && windowInsetsController?.isAppearanceLightStatusBars != true -> {
-                // If we're set to use dark icons, but our windowInsetsController call didn't
-                // succeed (usually due to API level), we instead transform the color to maintain
-                // contrast
-                transformColorForLightContent(color)
-            }
+        // Ab Android 15 (targetSdk 35+) erzwingt das System Edge-to-Edge und ignoriert die Leistenfarbe;
+        // darunter ist der Setter weiterhin der einzige Weg, die Farbe zu setzen.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            @Suppress("DEPRECATION")
+            window?.statusBarColor = when {
+                darkIcons && windowInsetsController?.isAppearanceLightStatusBars != true -> {
+                    // If we're set to use dark icons, but our windowInsetsController call didn't
+                    // succeed (usually due to API level), we instead transform the color to maintain
+                    // contrast
+                    transformColorForLightContent(color)
+                }
 
-            else -> color
-        }.toArgb()
+                else -> color
+            }.toArgb()
+        }
     }
 
     override fun setNavigationBarColor(
@@ -241,16 +246,21 @@ internal class AndroidSystemUiController(
         navigationBarDarkContentEnabled = darkIcons
         isNavigationBarContrastEnforced = navigationBarContrastEnforced
 
-        window?.navigationBarColor = when {
-            darkIcons && windowInsetsController?.isAppearanceLightNavigationBars != true -> {
-                // If we're set to use dark icons, but our windowInsetsController call didn't
-                // succeed (usually due to API level), we instead transform the color to maintain
-                // contrast
-                transformColorForLightContent(color)
-            }
+        // Ab Android 15 (targetSdk 35+) erzwingt das System Edge-to-Edge und ignoriert die Leistenfarbe;
+        // darunter ist der Setter weiterhin der einzige Weg, die Farbe zu setzen.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            @Suppress("DEPRECATION")
+            window?.navigationBarColor = when {
+                darkIcons && windowInsetsController?.isAppearanceLightNavigationBars != true -> {
+                    // If we're set to use dark icons, but our windowInsetsController call didn't
+                    // succeed (usually due to API level), we instead transform the color to maintain
+                    // contrast
+                    transformColorForLightContent(color)
+                }
 
-            else -> color
-        }.toArgb()
+                else -> color
+            }.toArgb()
+        }
     }
 
     override var systemBarsBehavior: Int

@@ -1,5 +1,6 @@
 package org.fossify.commons.compose.settings
 
+import org.fossify.commons.compose.components.RosenwegListItem
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Settings
@@ -51,7 +52,7 @@ private fun SettingsGroupPreview() {
         SettingsGroup(
             title = { Text(text = "Title", modifier = Modifier.padding(start = 40.dp)) }
         ) {
-            ListItem(
+            RosenwegListItem(
                 leadingContent = {
                     Icon(
                         imageVector = Icons.Rounded.Settings,

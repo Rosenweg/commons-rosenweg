@@ -1,5 +1,6 @@
 package org.fossify.commons.compose.lists
 
+import org.fossify.commons.compose.components.RosenwegListItem
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
@@ -230,7 +231,7 @@ fun SimpleColumnScaffold(
 private fun SimpleColumnScaffoldPreview() {
     AppThemeSurface {
         SimpleColumnScaffold(title = "About", goBack = {}) {
-            ListItem(
+            RosenwegListItem(
                 headlineContent = { Text(text = "Some text") },
                 leadingContent = {
                     Icon(imageVector = Icons.Filled.AccessTime, contentDescription = null)

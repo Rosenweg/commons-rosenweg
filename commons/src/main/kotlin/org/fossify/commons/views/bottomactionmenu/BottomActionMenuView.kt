@@ -141,6 +141,8 @@ class BottomActionMenuView : LinearLayout {
         val screenWidth = if (isRPlus()) {
             context.windowManager.currentWindowMetrics.bounds.width()
         } else {
+            // Vor Android 11 gibt es keine WindowMetrics; der alte Weg ist dort der einzige.
+            @Suppress("DEPRECATION")
             context.windowManager.defaultDisplay.width
         }
         val result = if (screenWidth > totalActionWidth) {

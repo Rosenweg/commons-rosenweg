@@ -55,8 +55,8 @@ publishing.publications {
 dependencies {
     implementation(libs.okhttp)
     implementation(libs.androidx.work)
-    testImplementation("junit:junit:4.13.2")
+    testImplementation(libs.junit)
     // Vorschaubild der Update-Seite (UpdateSeiteBildTest, nur mit RW_BILDER=<ordner>)
-    testImplementation("org.robolectric:robolectric:4.16")
-    testImplementation("androidx.test:core:1.7.0")
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
 }
