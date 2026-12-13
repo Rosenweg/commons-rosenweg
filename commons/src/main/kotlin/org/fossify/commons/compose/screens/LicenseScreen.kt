@@ -4,7 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.ListItem
+import org.fossify.commons.compose.components.RosenwegListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -84,7 +84,7 @@ private fun LicenseItem(
     license: License,
     onLicenseClick: (urlId: Int) -> Unit
 ) {
-    ListItem(
+    RosenwegListItem(
         headlineContent = {
             Text(
                 text = stringResource(id = license.titleId),

@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ListItem
+import org.fossify.commons.compose.components.RosenwegListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -109,7 +109,7 @@ private fun ContributorItem(
     modifier: Modifier = Modifier,
     languageContributor: LanguageContributor
 ) {
-    ListItem(
+    RosenwegListItem(
         headlineContent = {
             Text(
                 text = stringResource(id = languageContributor.labelId),

@@ -1,5 +1,6 @@
 package org.fossify.commons.compose.lists
 
+import org.fossify.commons.compose.components.RosenwegListItem
 import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -290,7 +291,7 @@ private fun SimpleLazyListScaffoldPreview() {
     AppThemeSurface {
         SimpleLazyListScaffold(title = "About", goBack = {}) {
             item {
-                ListItem(headlineContent = { Text(text = "Some text") },
+                RosenwegListItem(headlineContent = { Text(text = "Some text") },
                     leadingContent = {
                         Icon(imageVector = Icons.Filled.AccessTime, contentDescription = null)
                     })

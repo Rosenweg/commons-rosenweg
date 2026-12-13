@@ -1,5 +1,6 @@
 package org.fossify.commons.compose.screens
 
+import org.fossify.commons.compose.components.RosenwegListItem
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.FastOutLinearInEasing
@@ -335,7 +336,7 @@ private fun BlockedNumber(
             BlockedNumberHeadlineContent(blockedNumber = blockedNumber, hasContactName = hasContactName)
         }
     }
-    ListItem(
+    RosenwegListItem(
         modifier = modifier,
         headlineContent = {
             if (hasContactName) {

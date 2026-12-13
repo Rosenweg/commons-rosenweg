@@ -3,6 +3,7 @@ package org.fossify.commons.activities
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.remember
+import androidx.core.content.IntentCompat
 import kotlinx.collections.immutable.toImmutableList
 import org.fossify.commons.compose.extensions.enableEdgeToEdgeSimple
 import org.fossify.commons.compose.screens.FAQScreen
@@ -16,7 +17,11 @@ class FAQActivity : BaseComposeActivity() {
         enableEdgeToEdgeSimple()
         setContent {
             AppThemeSurface {
-                val faqItems = remember { intent.getSerializableExtra(APP_FAQ) as ArrayList<FAQItem> }
+                val faqItems = remember {
+                    IntentCompat.getSerializableExtra(intent, APP_FAQ, ArrayList::class.java)
+                        .orEmpty()
+                        .filterIsInstance<FAQItem>()
+                }
                 FAQScreen(
                     goBack = ::finish,
                     faqItems = faqItems.toImmutableList()
