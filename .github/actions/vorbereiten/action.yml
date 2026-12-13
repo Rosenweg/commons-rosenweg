@@ -82,7 +82,7 @@ runs:
       if: runner.environment == 'self-hosted' && runner.os == 'Linux'
       shell: bash
       env:
-        PROXY: http://pakete.rosenweg4303.ch
+        PROXY: https://pakete.rosenweg4303.ch
       run: |
         set -euo pipefail
         if ! curl -fsS -m 10 -o /dev/null "$PROXY/gesund"; then
@@ -109,7 +109,6 @@ runs:
                 def ziel = ziele[r.url.toString().replaceAll('/+$', '')]
                 if (ziel) {
                     r.url = "$proxy/$ziel"
-                    r.allowInsecureProtocol = proxy.startsWith('http:')
                 }
             }
         }
