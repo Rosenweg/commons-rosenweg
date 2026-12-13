@@ -1,13 +1,10 @@
 package org.fossify.commons.extensions
 
 import android.app.Application
-import org.fossify.commons.helpers.isNougatPlus
-import java.util.Locale
 
-fun Application.checkUseEnglish() {
-    if (baseConfig.useEnglish && !isNougatPlus()) {
-        val conf = resources.configuration
-        conf.locale = Locale.ENGLISH
-        resources.updateConfiguration(conf, resources.displayMetrics)
-    }
-}
+/**
+ * Früher wurde hier für Android < 7 die Sprache über das veraltete Configuration.locale auf Englisch gesetzt.
+ * Bei minSdk 26 wurde dieser Zweig nie mehr ausgeführt; das Erzwingen übernimmt MyContextWrapper.
+ * Die Funktion bleibt für bestehende Aufrufer erhalten.
+ */
+fun Application.checkUseEnglish() = Unit

@@ -1288,7 +1288,7 @@ fun Activity.hideKeyboardSync() {
 fun Activity.showKeyboard(et: EditText) {
     et.requestFocus()
     val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-    imm.showSoftInput(et, InputMethodManager.SHOW_IMPLICIT)
+    imm.showSoftInput(et, 0)
 }
 
 fun Activity.hideKeyboard(view: View) {

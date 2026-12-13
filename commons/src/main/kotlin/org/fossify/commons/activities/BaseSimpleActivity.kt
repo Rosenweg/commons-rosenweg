@@ -3,14 +3,12 @@ package org.fossify.commons.activities
 import org.fossify.commons.helpers.Rosenweg
 
 import android.annotation.SuppressLint
-import android.app.ActivityManager
 import android.app.RecoverableSecurityException
 import android.app.role.RoleManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
-import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
@@ -111,6 +109,7 @@ import org.fossify.commons.helpers.CREATE_DOCUMENT_SDK_30
 import org.fossify.commons.helpers.EXTERNAL_STORAGE_PROVIDER_AUTHORITY
 import org.fossify.commons.helpers.MEDIUM_ALPHA
 import org.fossify.commons.helpers.MyContextWrapper
+import org.fossify.commons.helpers.recentsTaskDescription
 import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.commons.helpers.OPEN_DOCUMENT_TREE_FOR_ANDROID_DATA_OR_OBB
 import org.fossify.commons.helpers.OPEN_DOCUMENT_TREE_FOR_SDK_30
@@ -347,12 +346,10 @@ abstract class BaseSimpleActivity : EdgeToEdgeActivity() {
                 return
             }
 
-            val recentsIcon =
-                BitmapFactory.decodeResource(resources, appIconIDs[currentAppIconColorIndex])
             val title = getAppLauncherName()
             val color = baseConfig.primaryColor
 
-            val description = ActivityManager.TaskDescription(title, recentsIcon, color)
+            val description = recentsTaskDescription(resources, title, appIconIDs[currentAppIconColorIndex], color)
             setTaskDescription(description)
         }
     }

@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
+import org.fossify.commons.compose.components.RosenwegListItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -37,7 +37,7 @@ fun SettingsListItem(
     click: (() -> Unit)? = null,
     tint: Color? = null
 ) {
-    ListItem(
+    RosenwegListItem(
         headlineContent = {
             Text(
                 text = text,
@@ -103,7 +103,7 @@ fun SettingsListItem(
     click: (() -> Unit)? = null,
     tint: Color? = null
 ) {
-    ListItem(
+    RosenwegListItem(
         headlineContent = {
             text()
         },
