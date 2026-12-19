@@ -23,7 +23,12 @@ data class Konto(
     val appPasswort: String,
     /** Zugang kommt von Rosenweg Gerät (geteiltes Telefon): gilt fuer alle Apps, Abmelden dort. */
     val vomGeraet: Boolean = false,
+    /** Zugang kommt von der Begleit-App Rosenweg Anmeldung: gilt fuer alle Apps, Abmelden dort. */
+    val vonBegleitApp: Boolean = false,
 ) {
+    /** Zugang gehoert nicht der App (Gerät oder Begleit-App): kein eigenes Abmelden/Widerrufen. */
+    val fremd get() = vomGeraet || vonBegleitApp
+
     override fun toString() = "Konto($benutzer@$server)" // Passwort nie in Logs
 }
 
@@ -34,13 +39,32 @@ data class Konto(
  *
  * Auf geteilten Telefonen liefert Rosenweg Gerät den Zugang der angemeldeten Person
  * (App-Passwort von der Anlage, Signatur-geschuetzt) — das hat Vorrang. Ohne Rosenweg
- * Gerät (privates Handy) meldet sich jede App selbst an.
+ * Gerät (privates Handy) liefert ihn die Begleit-App Rosenweg Anmeldung, wenn sie installiert
+ * und angemeldet ist ([BegleitApp], Welle 4); sonst meldet sich jede App selbst an.
+ * Rangfolge: Gerät > Begleit-App > eigenes Konto.
  */
 class KontoSpeicher(context: Context) {
     private val ctx = context.applicationContext
     private val prefs = ctx.getSharedPreferences("rosenweg_cloud", Context.MODE_PRIVATE)
 
-    fun laden(): Konto? = vomGeraet() ?: eigenes()
+    fun laden(): Konto? = vomGeraet() ?: vonBegleitApp() ?: eigenes()
+
+    /**
+     * Begleit-App angemeldet: ihr Konto. Ausnahme (Plan 5.3): die App hat noch ein eigenes Konto
+     * einer ANDEREN Person und Dateien in der Warteschlange - die gehoeren dieser Person, also bis
+     * zum Ende der Warteschlange mit dem eigenen Konto weiter.
+     */
+    private fun vonBegleitApp(): Konto? {
+        if (!BegleitApp.angemeldet(ctx)) return null
+        val k = BegleitApp.kontoFuerLaden(ctx) ?: return null
+        Migration.anstossen(ctx)
+        val alt = eigenes()
+        if (alt != null && alt.benutzer != k.benutzer && Hochladen.ausstehend(ctx) + Hochladen.fehlgeschlagen(ctx) > 0) return null
+        return k
+    }
+
+    /** Eigenes (von dieser App geholtes) Konto gespeichert? */
+    fun eigenesDa() = prefs.getString(PASSWORT, null) != null
 
     /** Zugang der am geteilten Telefon angemeldeten Person (Rosenweg Gerät). */
     private fun vomGeraet(): Konto? = try {
@@ -57,7 +81,7 @@ class KontoSpeicher(context: Context) {
         null
     }
 
-    private fun eigenes(): Konto? {
+    internal fun eigenes(): Konto? {
         val server = prefs.getString(SERVER, null) ?: return null
         val benutzer = prefs.getString(BENUTZER, null) ?: return null
         val iv = prefs.getString(IV, null) ?: return null
@@ -74,6 +98,7 @@ class KontoSpeicher(context: Context) {
     }
 
     fun speichern(k: Konto) {
+        if (k.fremd) return   // Gerät/Begleit-App halten es selbst
         val c = Cipher.getInstance(TRANSFORMATION)
         c.init(Cipher.ENCRYPT_MODE, schluessel())
         prefs.edit()
@@ -84,9 +109,12 @@ class KontoSpeicher(context: Context) {
             .apply()
     }
 
+    /** Eigenes Konto loeschen (das von Gerät/Begleit-App bleibt dort). */
     fun loeschen() {
         prefs.edit().clear().apply()
     }
+
+    internal fun eigenesLoeschen() = loeschen()
 
     private fun schluessel(): SecretKey {
         val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }

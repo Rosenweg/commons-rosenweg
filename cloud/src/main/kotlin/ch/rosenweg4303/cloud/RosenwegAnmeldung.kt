@@ -38,7 +38,9 @@ import javax.crypto.spec.GCMParameterSpec
  * Zweiter Weg (Stefan 26.11.2026): Rosenweg-Karte ans Handy halten, auf dem gemeinsamen
  * Anmeldeschirm [RosenwegAnmeldeSchirm] - dann gilt eine Karten-Sitzung ([KartenSitzung]).
  * Fuer die App ist das gleich: [angemeldet], [zugangsToken], [abmelden] decken beide Wege ab.
- * Jede App meldet sich selbst an; es gibt keine geraeteweite Anmeldung.
+ * Jede App meldet sich selbst an - ausser die Begleit-App "Rosenweg Anmeldung" ist installiert und
+ * angemeldet (Welle 4, [BegleitApp]): dann gilt deren Anmeldung fuer alle Apps, ohne eigenen Schirm
+ * und ohne eigenes Abmelden. Rangfolge ([quelle]): Gerät > Begleit-App > eigene Anmeldung.
  */
 object RosenwegAnmeldung {
     private const val TAG = "RosenwegAnmeldung"
@@ -75,19 +77,41 @@ object RosenwegAnmeldung {
         false
     }
 
-    fun angemeldet(c: Context) = prefs(c).getString("rt", null) != null || KartenSitzung.angemeldet(c)
+    /** Woher die Anmeldung dieser App kommt. */
+    enum class Quelle { GERAET, BEGLEIT_APP, EIGEN, KEINE }
+
+    /** Rangfolge Gerät > Begleit-App > eigene Anmeldung (Plan 2.4). */
+    @JvmStatic
+    fun quelle(c: Context): Quelle = when {
+        geraetDa(c) -> Quelle.GERAET
+        BegleitApp.angemeldet(c) -> Quelle.BEGLEIT_APP
+        eigeneAnmeldung(c) -> Quelle.EIGEN
+        else -> Quelle.KEINE
+    }
+
+    /** Angemeldet ueber die Begleit-App Rosenweg Anmeldung (dann kein eigenes Abmelden)? */
+    @JvmStatic
+    fun ueberBegleitApp(c: Context) = !geraetDa(c) && BegleitApp.angemeldet(c)
+
+    /** Eigene Anmeldung dieser App (Browser oder Karte/QR), unabhaengig von der Begleit-App. */
+    fun eigeneAnmeldung(c: Context) = prefs(c).getString("rt", null) != null || KartenSitzung.angemeldet(c)
+
+    fun angemeldet(c: Context) = ueberBegleitApp(c) || eigeneAnmeldung(c)
 
     /** Ohne Rosenweg Geraet und ohne Anmeldung: Anmeldeschirm zeigen ([RosenwegAnmeldeSchirm.noetig]). */
     fun anmeldungNoetig(c: Context) = !geraetDa(c) && !angemeldet(c)
 
     /** Mit der Karte angemeldet (statt im Browser)? */
-    fun mitKarte(c: Context) = prefs(c).getString("rt", null) == null && KartenSitzung.angemeldet(c)
+    fun mitKarte(c: Context) = !ueberBegleitApp(c) && prefs(c).getString("rt", null) == null && KartenSitzung.angemeldet(c)
 
     /** Zeitpunkt der letzten Browser-Anmeldung (ms), 0 = keine. Fuer "bestaetigen" in Flutter-Apps. */
     fun angemeldetUm(c: Context): Long = prefs(c).getLong("angemeldet_um", 0)
 
-    fun name(c: Context): String? = prefs(c).getString("name", null) ?: KartenSitzung.name(c)
-    fun email(c: Context): String? = prefs(c).getString("email", null) ?: KartenSitzung.email(c)
+    fun name(c: Context): String? = begleit(c)?.name ?: prefs(c).getString("name", null) ?: KartenSitzung.name(c)
+    fun email(c: Context): String? = begleit(c)?.email ?: prefs(c).getString("email", null) ?: KartenSitzung.email(c)
+
+    /** Zustand der Begleit-App, wenn sie die Quelle ist. */
+    private fun begleit(c: Context) = if (geraetDa(c)) null else BegleitApp.zustand(c).takeIf { it.angemeldet }
 
     private fun zufall(n: Int): String {
         val b = ByteArray(n).also { SecureRandom().nextBytes(it) }
@@ -161,8 +185,16 @@ object RosenwegAnmeldung {
      * abgelehntes Token (invalid_grant) verwerfen - dann kommt der Anmeldeschirm, statt dass die App
      * mit einem toten Token immer wieder Fehler zeigt (Meldung 09.12.2026).
      */
-    @Synchronized
     fun zugangsToken(c: Context): String? {
+        if (ueberBegleitApp(c)) {
+            Migration.anstossen(c)
+            BegleitApp.zugangsToken(c)?.let { return it }
+        }
+        return eigenesZugangsToken(c)
+    }
+
+    @Synchronized
+    private fun eigenesZugangsToken(c: Context): String? {
         if (mitKarte(c)) return KartenSitzung.zugangsToken(c)
         val jetzt = System.currentTimeMillis()
         zugang?.let { if (jetzt < zugangBis - 60_000) return it }
@@ -212,10 +244,17 @@ object RosenwegAnmeldung {
         zugang = null
         zugangBis = 0
         KartenSitzung.zugangUngueltig()
+        BegleitApp.zugangUngueltig()
     }
 
-    /** Nur diese App abmelden (beide Wege). Darf im UI-Thread laufen. */
-    fun abmelden(c: Context) {
+    /**
+     * Nur diese App abmelden (beide eigenen Wege). Darf im UI-Thread laufen. Die Anmeldung in der
+     * Begleit-App bleibt (Abmelden dort); die Apps blenden "Abmelden" dann aus ([ueberBegleitApp]).
+     */
+    fun abmelden(c: Context) = eigeneAbmelden(c)
+
+    /** Eigene Anmeldung verwerfen (auch: Uebernahme durch die Begleit-App, [Migration]). */
+    internal fun eigeneAbmelden(c: Context) {
         zugangUngueltig()
         prefs(c).edit().clear().commit()
         KartenSitzung.abmelden(c)

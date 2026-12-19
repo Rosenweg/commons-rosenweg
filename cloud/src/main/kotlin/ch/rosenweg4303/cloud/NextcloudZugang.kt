@@ -16,6 +16,9 @@ import java.util.concurrent.TimeUnit
  * Nextcloud-Token-Dienst), nur mit dem Zugang der App statt der Sitzung am Telefon.
  * POST /api/telefon/privat/nextcloud -> {server, benutzer, app_passwort}. Abmelden widerruft das
  * App-Passwort wie bisher ueber WebDav.appPasswortWiderrufen.
+ *
+ * Welle 4: ist die App ueber die Begleit-App Rosenweg Anmeldung angemeldet, kommt das App-Passwort
+ * von dort ([BegleitApp.nextcloudKonto]) und wird nicht in der App gespeichert.
  */
 object NextcloudZugang {
     private const val ANLAGE = "https://pbx.rosenweg4303.ch"
@@ -91,6 +94,15 @@ object NextcloudZugang {
     }
 
     private fun holenOhneStatus(c: Context, appName: String): Konto {
+        // Welle 4: ueber die Begleit-App angemeldet -> sie haelt das App-Passwort dieser App
+        if (RosenwegAnmeldung.ueberBegleitApp(c)) {
+            try {
+                return BegleitApp.nextcloudKonto(c)
+            } catch (e: BegleitApp.Fehler) {
+                if (e.grund == "netz" || e.grund == "zeit") throw java.io.IOException(e.message)
+                throw Fehler(e.message ?: "Nextcloud-Zugang nicht möglich", if (e.grund == "nicht_angemeldet") 401 else 502)
+            }
+        }
         val token = RosenwegAnmeldung.zugangsToken(c) ?: throw Fehler("Bitte zuerst anmelden", 401)
         val geraet = listOf(Build.MANUFACTURER, Build.MODEL).filter { it.isNotBlank() }.distinct().joinToString(" ")
         val body = JSONObject().put("app", c.packageName).put("app_name", appName).put("geraet", geraet)
