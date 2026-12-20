@@ -1,9 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Anmelde-/Statusseite der Rosenweg-Nextcloud. Ohne Titelleiste des Systems (Edge-to-edge ab
+    <!-- Anmelde-/Statusseite der Rosenweg-Nextcloud, Seiten von Rosenweg Anmeldung: Rosenweg-Design
+         (RosenwegStil), hell/dunkel nach System. Ohne Titelleiste des Systems (Edge-to-edge ab
          targetSdk 36, eigene Ueberschrift); ein DayNight.NoActionBar gibt es im Framework nicht. -->
     <style name="RosenwegCloud.Anmelden" parent="@android:style/Theme.DeviceDefault.DayNight">
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
+        <item name="android:colorAccent">@color/rosenweg_stil_primary</item>
+        <item name="android:colorPrimary">@color/rosenweg_stil_primary</item>
+        <item name="android:windowBackground">@color/rosenweg_stil_surface</item>
+        <item name="android:textColorPrimary">@color/rosenweg_stil_on_surface</item>
+        <item name="android:textColorSecondary">@color/rosenweg_stil_on_surface_variant</item>
+        <item name="android:alertDialogTheme">@style/RosenwegStil.Dialog</item>
     </style>
+
 </resources>

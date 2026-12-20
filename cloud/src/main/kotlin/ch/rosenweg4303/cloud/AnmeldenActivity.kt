@@ -4,11 +4,9 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
-import android.util.TypedValue
 import android.view.Gravity
 import android.widget.Button
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 
@@ -49,58 +47,42 @@ class AnmeldenActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        title = "Rosenweg-Nextcloud"
-        val rand = dp(24)
-        anmeldung = TextView(this).apply { setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f) }
-        verbindung = TextView(this).apply { setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f); setPadding(0, dp(12), 0, 0) }
-        abgleich = TextView(this).apply { setPadding(0, dp(8), 0, 0) }
-        warteschlange = TextView(this).apply { setPadding(0, dp(8), 0, dp(16)) }
-        verbinden = Button(this).apply { setOnClickListener { neuVerbinden() } }
-        abmelden = Button(this).apply { text = "Abmelden"; setOnClickListener { abmelden() } }
-        nochmal = Button(this).apply {
-            text = "Fehlgeschlagene nochmal versuchen"
-            setOnClickListener {
-                Hochladen.anstossen(this@AnmeldenActivity, fehlerNochmal = true)
-                anzeigen()
-            }
-        }
-        // Edge-to-edge (targetSdk 36, das Opt-out wirkt nicht mehr): ohne Titelleiste des Systems,
-        // eigene Ueberschrift; der Rand haelt Status- und Navigationsleiste frei (Rand)
-        val inhalt = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.TOP
-            addView(TextView(context).apply {
-                text = "Rosenweg-Nextcloud"
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
-                setPadding(0, 0, 0, dp(16))
-            })
-            addView(TextView(context).apply {
-                // Kalender, Kontakte, Dokumente erklaeren selbst, was sie mit der Nextcloud tun
-                text = intent?.getStringExtra(EXTRA_BESCHREIBUNG)
-                    ?: ("Dateien dieser App werden in deinen persönlichen Ordner der " +
-                        "Rosenweg-Nextcloud hochgeladen (${Hochladen.PERSOENLICH}). Auf dem " +
-                        "Telefon bleibt nur, was noch nicht oben ist.")
-                setPadding(0, 0, 0, dp(24))
-            })
+        // Rosenweg-Design (RosenwegStil): Kopf mit Abzeichen, Stand in einer Karte, Knoepfe wie Flutter.
+        // Edge-to-edge (targetSdk 36): RosenwegStil.seite haelt Status- und Navigationsleiste frei.
+        val inhalt = RosenwegStil.seite(this, "Rosenweg-Nextcloud")
+        // Kalender, Kontakte, Dokumente erklaeren selbst, was sie mit der Nextcloud tun
+        inhalt.addView(RosenwegStil.text(this, intent?.getStringExtra(EXTRA_BESCHREIBUNG)
+            ?: ("Dateien dieser App werden in deinen persönlichen Ordner der " +
+                "Rosenweg-Nextcloud hochgeladen (${Hochladen.PERSOENLICH}). Auf dem " +
+                "Telefon bleibt nur, was noch nicht oben ist."), sp = 15f, leise = true, unten = 16))
+        anmeldung = RosenwegStil.text(this, null, sp = 18f, unten = 4)
+        verbindung = RosenwegStil.text(this, null, sp = 15f, unten = 0)
+        abgleich = RosenwegStil.text(this, null, sp = 14f, leise = true, unten = 0).apply { setPadding(0, dp(8), 0, 0) }
+        warteschlange = RosenwegStil.text(this, null, sp = 14f, leise = true, unten = 0).apply { setPadding(0, dp(8), 0, 0) }
+        inhalt.addView(RosenwegStil.karte(this).apply {
             addView(anmeldung)
             addView(verbindung)
             addView(abgleich)
             addView(warteschlange)
-            addView(verbinden)
-            addView(abmelden)
-            addView(nochmal)
-            // Rosenweg Updater (0.1.6): sofort pruefen, Ergebnis auf eigener Seite. Nur wenn die
-            // App ihn enthaelt: Play-Builds lassen ihn weg (keine Installation ausserhalb von Play).
-            Updater.jetztPruefen()?.let { pruefen ->
-                addView(Button(context).apply {
-                    setText(R.string.rosenweg_cloud_nach_updates_suchen)
-                    setOnClickListener { pruefen(this@AnmeldenActivity) }
-                })
-            }
+        })
+        verbinden = RosenwegStil.knopf(this, "Nextcloud neu verbinden") { neuVerbinden() }
+        nochmal = RosenwegStil.knopf(this, "Fehlgeschlagene nochmal versuchen", RosenwegStil.Art.TONAL) {
+            Hochladen.anstossen(this@AnmeldenActivity, fehlerNochmal = true)
+            anzeigen()
         }
-        Rand.anwenden(inhalt, rand, rand, rand, rand)
-        setContentView(ScrollView(this).apply { addView(inhalt) })
-        Rand.leistenSymbole(this)
+        abmelden = RosenwegStil.knopf(this, "Abmelden", RosenwegStil.Art.UMRANDET) { abmelden() }
+        inhalt.addView(verbinden)
+        inhalt.addView(nochmal)
+        inhalt.addView(abmelden)
+        // Rosenweg Updater (0.1.6): sofort pruefen, Ergebnis auf eigener Seite. Nur wenn die
+        // App ihn enthaelt: Play-Builds lassen ihn weg (keine Installation ausserhalb von Play).
+        Updater.jetztPruefen()?.let { pruefen ->
+            inhalt.addView(RosenwegStil.knopf(this, getString(R.string.rosenweg_cloud_nach_updates_suchen),
+                RosenwegStil.Art.TEXT) { pruefen(this@AnmeldenActivity) }.apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, dp(44)).apply { gravity = Gravity.CENTER_HORIZONTAL }
+            })
+        }
     }
 
     override fun onResume() {

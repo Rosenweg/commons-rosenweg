@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Rosenweg-Design (RosenwegStil.HELL), Werte aus rosenweg_basis rosenwegThema -->
+    <color name="rosenweg_stil_primary">#8E4958</color>
+    <color name="rosenweg_stil_surface">#FFF8F7</color>
+    <color name="rosenweg_stil_on_surface">#22191B</color>
+    <color name="rosenweg_stil_on_surface_variant">#524345</color>
+    <color name="rosenweg_stil_dialog">#FBEAEB</color>
+</resources>
