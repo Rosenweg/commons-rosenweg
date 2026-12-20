@@ -297,13 +297,21 @@ def bearbeiten(org, repo, zweig, pfade, art, args, kurz, titel, quelle, trocken)
         if art == "pub":
             for p in pfade:
                 d = os.path.dirname(os.path.join(ordner, p))
-                if os.path.exists(os.path.join(d, "pubspec.lock")) and shutil.which("flutter"):
-                    r = subprocess.run(["flutter", "pub", "upgrade", args.paket], cwd=d, text=True,
-                                       capture_output=True)
-                    if r.returncode != 0:
-                        print(f"::warning::{repo}/{p}: flutter pub upgrade: {r.stderr.strip()[-400:]}")
-                    else:
-                        lock.append(os.path.relpath(os.path.join(d, "pubspec.lock"), ordner))
+                if not os.path.exists(os.path.join(d, "pubspec.lock")):
+                    continue
+                # Ohne nachgefuehrtes pubspec.lock scheitert die CI des PR ("Unable to satisfy
+                # pubspec.yaml using pubspec.lock") - dann lieber gar keinen PR als einen kaputten.
+                if not shutil.which("flutter"):
+                    raise RuntimeError(f"{p}: pubspec.lock vorhanden, aber kein flutter im PATH")
+                r = subprocess.run(["flutter", "pub", "upgrade", args.paket], cwd=d, text=True,
+                                   capture_output=True)
+                if r.returncode != 0:
+                    raise RuntimeError(f"{p}: flutter pub upgrade: {(r.stderr or r.stdout).strip()[-600:]}")
+                lock.append(os.path.relpath(os.path.join(d, "pubspec.lock"), ordner))
+            # pub kann erzeugte Dateien (Plugin-Registrierung o.ae.) anfassen - nur pubspec.* bleiben
+            for z in lauf("git", "diff", "--name-only", cwd=ordner).splitlines():
+                if z not in pfade and z not in lock:
+                    lauf("git", "checkout", "--quiet", "--", z, cwd=ordner)
 
         version = None
         if repo != quelle and (alles or vorhanden):
