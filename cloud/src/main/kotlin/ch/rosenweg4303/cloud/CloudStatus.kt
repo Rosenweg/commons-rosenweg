@@ -46,6 +46,10 @@ object CloudStatus {
             else "Geteiltes Telefon: niemand angemeldet (Anmeldung am Sperrbildschirm)"
         }
         if (!RosenwegAnmeldung.angemeldet(c)) return "Nicht angemeldet"
+        if (RosenwegAnmeldung.ueberBegleitApp(c)) {
+            val wer = RosenwegAnmeldung.name(c)?.takeIf { it.isNotBlank() } ?: RosenwegAnmeldung.email(c)
+            return if (wer != null) "Angemeldet über Rosenweg Anmeldung als $wer" else "Angemeldet über Rosenweg Anmeldung"
+        }
         val wer = RosenwegAnmeldung.name(c)?.takeIf { it.isNotBlank() } ?: RosenwegAnmeldung.email(c) ?: "?"
         val wie = when {
             !RosenwegAnmeldung.mitKarte(c) -> "Rosenweg-Konto"

@@ -122,6 +122,7 @@ class AnmeldenActivity : Activity() {
 
     private fun anzeigen() {
         val geraet = RosenwegAnmeldung.geraetDa(this)
+        val begleit = RosenwegAnmeldung.ueberBegleitApp(this)
         val konto = KontoSpeicher(this).laden()
         val offen = Hochladen.ausstehend(this)
         val fehler = Hochladen.fehlgeschlagen(this)
@@ -139,12 +140,16 @@ class AnmeldenActivity : Activity() {
             if (geraet) {
                 if (isNotEmpty()) append("\n\n")
                 append("An- und abgemeldet wird am geteilten Telefon (Rosenweg Gerät).")
+            } else if (begleit) {
+                if (isNotEmpty()) append("\n\n")
+                append("An- und abgemeldet wird in der App „Rosenweg Anmeldung“ – für alle Rosenweg-Apps zusammen.")
             }
         }
         nochmal.visibility = if (fehler > 0 && konto != null) Button.VISIBLE else Button.GONE
         // Geteiltes Telefon: Zugang und Abmelden gehoeren Rosenweg Geraet
-        verbinden.visibility = if (geraet) Button.GONE else Button.VISIBLE
-        abmelden.visibility = if (geraet) Button.GONE else Button.VISIBLE
+        // Begleit-App: ebenso, sie haelt Anmeldung und App-Passwort fuer alle Apps
+        verbinden.visibility = if (geraet || begleit) Button.GONE else Button.VISIBLE
+        abmelden.visibility = if (geraet || begleit) Button.GONE else Button.VISIBLE
         verbinden.isEnabled = !verbindet
         verbinden.text = if (konto == null) "Nextcloud verbinden" else "Nextcloud neu verbinden"
     }
@@ -159,7 +164,7 @@ class AnmeldenActivity : Activity() {
         Thread {
             val meldung = try {
                 val neu = NextcloudZugang.holenUndSpeichern(app)
-                if (alt != null && alt.appPasswort != neu.appPasswort) {
+                if (alt != null && !alt.fremd && alt.appPasswort != neu.appPasswort) {
                     try { WebDav(alt, NextcloudZugang.appName(app)).appPasswortWiderrufen() } catch (e: Exception) { /* egal */ }
                 }
                 "Nextcloud verbunden als ${neu.benutzer}"
@@ -194,7 +199,7 @@ class AnmeldenActivity : Activity() {
             .setPositiveButton("Abmelden") { _, _ ->
                 KontoSpeicher(this).loeschen()
                 CloudStatus.nextcloud(this, null)
-                if (konto != null) Thread { try { WebDav(konto, NextcloudZugang.appName(this)).appPasswortWiderrufen() } catch (e: Exception) { /* egal */ } }.start()
+                if (konto != null && !konto.fremd) Thread { try { WebDav(konto, NextcloudZugang.appName(this)).appPasswortWiderrufen() } catch (e: Exception) { /* egal */ } }.start()
                 RosenwegAnmeldung.abmelden(this)
                 Toast.makeText(this, "Abgemeldet", Toast.LENGTH_SHORT).show()
                 finish()

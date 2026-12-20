@@ -50,7 +50,11 @@ import com.journeyapps.barcodescanner.camera.CameraSettings
  * nur auf Wunsch (das Recht wird erst beim Tippen erfragt) und hoechstens 60 s; solange ist der
  * Kartenleser aus (bei manchen Handys sitzt die NFC-Antenne neben der Kamera).
  *
- * Gilt nur fuer DIESE App: jede Rosenweg-App meldet sich selbst an.
+ * Gilt nur fuer DIESE App: jede Rosenweg-App meldet sich selbst an - ausser ueber die Begleit-App
+ * "Rosenweg Anmeldung" (Welle 4, Plan 2.4): ist sie angemeldet, kommt der Schirm gar nicht. Ist sie
+ * installiert, aber niemand angemeldet, zeigt der Schirm zuerst die Wahl "Mit Rosenweg Anmeldung
+ * anmelden" (oeffnet sie) oder "Nur in dieser App anmelden". Fehlt sie (oder ist zu alt), steht unten
+ * ein Hinweis mit Link auf /apps. Kein Zwang.
  *
  * Farbe (Stefan 27.11.2026): wie der Grund des App-Logos - Bewohner rot, Ausschuss/Verwaltung blau,
  * Technik gruen ([AnmeldeFarben]). Die App setzt dafuer in res/values/
@@ -124,6 +128,14 @@ class RosenwegAnmeldeSchirm : Activity() {
     private lateinit var nfcKnopf: Button
     private lateinit var kontoKnopf: Button
     private lateinit var qrKnopf: Button
+    private lateinit var begleitKnopf: Button
+    private lateinit var nurHierKnopf: Button
+    private lateinit var begleitHinweis: TextView
+    private lateinit var fuss: TextView
+    /** Stand der Begleit-App beim letzten [grundzustand]. */
+    private var begleit: BegleitApp.Art = BegleitApp.Art.FEHLT
+    /** "Nur in dieser App anmelden" gewaehlt. */
+    private var nurHier = false
     private lateinit var kameraRahmen: FrameLayout
     private lateinit var kamera: BarcodeView
     private lateinit var schritte: LinearLayout
@@ -173,7 +185,8 @@ class RosenwegAnmeldeSchirm : Activity() {
     override fun onResume() {
         super.onResume()
         if (holtNextcloud) return
-        if (!RosenwegAnmeldung.anmeldungNoetig(this)) {   // z.B. zurueck aus dem Browser, angemeldet
+        BegleitApp.vergessen()   // z.B. zurueck aus der Begleit-App: frisch fragen
+        if (!RosenwegAnmeldung.anmeldungNoetig(this)) {   // z.B. zurueck aus dem Browser oder der Begleit-App, angemeldet
             fertig()
             return
         }
@@ -206,6 +219,13 @@ class RosenwegAnmeldeSchirm : Activity() {
         // Kamera an: zurueck schliesst nur die Kamera
         if (kameraAn && !prueft) {
             kameraStoppen()
+            return
+        }
+        // "Nur in dieser App" gewaehlt: zurueck zur Wahl
+        if (nurHier && begleit == BegleitApp.Art.NICHT_ANGEMELDET && !prueft) {
+            nurHier = false
+            leserAus()
+            grundzustand()
             return
         }
         // Schon angemeldet (Nextcloud wird noch geholt): nur den Schirm schliessen, das Holen laeuft weiter
@@ -246,7 +266,8 @@ class RosenwegAnmeldeSchirm : Activity() {
         leserAus()
         if (zeilen.isEmpty()) {   // Weg ueber das Rosenweg-Konto (Browser): Schritte jetzt zeigen
             ablaufZeigen(listOf("Anmeldung für $appName"))
-            O.schrittStand(zeilen[0], O.OK, RosenwegAnmeldung.name(this)?.takeIf { it.isNotEmpty() }?.let { "angemeldet als $it" }, f)
+            val wer = RosenwegAnmeldung.name(this)?.takeIf { it.isNotEmpty() }?.let { "angemeldet als $it" }
+            O.schrittStand(zeilen[0], O.OK, if (RosenwegAnmeldung.ueberBegleitApp(this)) listOfNotNull(wer, "über Rosenweg Anmeldung").joinToString(" ") else wer, f)
         }
         val z = O.schrittZeile(this, "Nextcloud verbinden", f)
         schritte.addView(z)
@@ -282,7 +303,7 @@ class RosenwegAnmeldeSchirm : Activity() {
     private fun nfc(): NfcAdapter? = NfcAdapter.getDefaultAdapter(this)
 
     private fun leserEin() {
-        if (kameraAn) return
+        if (kameraAn || wahl()) return
         val n = nfc() ?: return
         if (!n.isEnabled) return
         try {
@@ -412,8 +433,20 @@ class RosenwegAnmeldeSchirm : Activity() {
 
     // ─── Zustaende ──────────────────────────────────────────────────────────
 
+    /** Begleit-App installiert, niemand angemeldet, "Nur in dieser App" noch nicht gewaehlt. */
+    private fun wahl() = !nurHier && begleit == BegleitApp.Art.NICHT_ANGEMELDET
+
     /** Wie der Sperrbildschirm: Logo gross, Karte, Konto- und QR-Knopf; beim Scannen das Kamerabild. */
     private fun grundzustand() {
+        begleit = BegleitApp.zustand(this).art
+        if (wahl()) {
+            wahlZeigen()
+            return
+        }
+        begleitKnopf.visibility = View.GONE
+        nurHierKnopf.visibility = View.GONE
+        fuss.visibility = View.VISIBLE
+        begleitHinweisSetzen()
         kopf.text = "$appName · zum Benutzen anmelden"
         kopf.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
         kopf.setTextColor(f.hell)
@@ -463,6 +496,54 @@ class RosenwegAnmeldeSchirm : Activity() {
         }
     }
 
+    /**
+     * Plan 2.4, Begleit-App da und nicht angemeldet: "Mit Rosenweg Anmeldung anmelden" (oeffnet sie,
+     * zurueck hier prueft onResume) oder "Nur in dieser App anmelden" (der bisherige Schirm).
+     */
+    private fun wahlZeigen() {
+        leserAus()
+        kopf.text = "$appName · zum Benutzen anmelden"
+        kopf.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+        kopf.setTextColor(f.hell)
+        schrittRahmen.visibility = View.GONE
+        obenPlatz.visibility = View.VISIBLE
+        untenPlatz.visibility = View.VISIBLE
+        kameraRahmen.visibility = View.GONE
+        logo.visibility = View.VISIBLE
+        logoGroesse(230)
+        for (v in listOf(nfcKnopf, kontoKnopf, qrKnopf, meldung, begleitHinweis, fuss)) v.visibility = View.GONE
+        kartenHinweis.visibility = View.VISIBLE
+        kartenHinweis.text = "Einmal anmelden für alle Rosenweg-Apps"
+        hinweis.visibility = View.VISIBLE
+        hinweis.text = "Die App „Rosenweg Anmeldung“ ist installiert. Melde dich dort an,\ndann ist auch $appName angemeldet."
+        begleitKnopf.visibility = View.VISIBLE
+        nurHierKnopf.visibility = View.VISIBLE
+    }
+
+    /** Hinweis unter den Knoepfen je nach Stand der Begleit-App (fehlt, zu alt, kein Recht, entzogen). */
+    private fun begleitHinweisSetzen() {
+        val text = when (begleit) {
+            BegleitApp.Art.FEHLT -> "Einmal anmelden für alle Rosenweg-Apps: „Rosenweg Anmeldung“ installieren"
+            BegleitApp.Art.ZU_ALT -> "„Rosenweg Anmeldung“ ist zu alt – bitte aktualisieren, dann gilt die Anmeldung für alle Rosenweg-Apps"
+            BegleitApp.Art.KEIN_RECHT -> "„Rosenweg Anmeldung“ ist installiert, aber $appName darf sie nicht fragen. Bitte $appName aktualisieren."
+            BegleitApp.Art.ENTZOGEN -> "In „Rosenweg Anmeldung“ wurde der Zugang für $appName entzogen. Du kannst dich nur in dieser App anmelden."
+            else -> null
+        }
+        val link = begleit == BegleitApp.Art.FEHLT || begleit == BegleitApp.Art.ZU_ALT
+        begleitHinweis.text = if (text != null && link) "$text ›" else text.orEmpty()
+        begleitHinweis.visibility = if (text == null || kameraAn) View.GONE else View.VISIBLE
+        begleitHinweis.isClickable = link
+        begleitHinweis.setOnClickListener(if (link) View.OnClickListener { appsSeite() } else null)
+    }
+
+    private fun appsSeite() {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(BegleitApp.APPS_SEITE)))
+        } catch (e: Exception) {
+            meldung("Öffne ${BegleitApp.APPS_SEITE} im Browser.")
+        }
+    }
+
     /** Karte erkannt: Schritte wie beim Anmelden am geteilten Telefon. */
     private fun ablaufZeigen(
         titel: List<String> = listOf("Rosenweg-Karte prüfen", "Anmeldung für $appName"),
@@ -471,7 +552,8 @@ class RosenwegAnmeldeSchirm : Activity() {
         kopf.text = O.ANMELDEN
         kopf.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26f)
         kopf.setTextColor(Color.WHITE)
-        for (v in listOf(kartenHinweis, hinweis, meldung, nfcKnopf, kontoKnopf, qrKnopf, kameraRahmen, obenPlatz, untenPlatz)) {
+        for (v in listOf(kartenHinweis, hinweis, meldung, nfcKnopf, kontoKnopf, qrKnopf, kameraRahmen, obenPlatz, untenPlatz,
+            begleitKnopf, nurHierKnopf, begleitHinweis)) {
             v.visibility = View.GONE
         }
         logo.visibility = View.VISIBLE
@@ -578,11 +660,36 @@ class RosenwegAnmeldeSchirm : Activity() {
         }
         l.addView(qrKnopf, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(48)).apply { bottomMargin = dp(10) })
 
-        val fuss = text(12f, f.hell, false).apply {
+        // Welle 4: Wahl, wenn die Begleit-App da ist und niemand angemeldet ist
+        begleitKnopf = O.knopf(this, "Mit Rosenweg Anmeldung anmelden", f.knopf).apply {
+            visibility = View.GONE
+            setOnClickListener {
+                if (!BegleitApp.anmeldungOeffnen(this@RosenwegAnmeldeSchirm)) {
+                    meldung("„Rosenweg Anmeldung“ lässt sich nicht öffnen. Melde dich nur in dieser App an.")
+                }
+            }
+        }
+        l.addView(begleitKnopf, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(52)).apply { bottomMargin = dp(10) })
+        nurHierKnopf = O.knopf(this, "Nur in dieser App anmelden", f.knopfDunkel).apply {
+            visibility = View.GONE
+            setOnClickListener {
+                nurHier = true
+                grundzustand()
+                if (laeuft) leserEin()
+            }
+        }
+        l.addView(nurHierKnopf, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(48)).apply { bottomMargin = dp(10) })
+
+        fuss = text(12f, f.hell, false).apply {
             text = "Die Anmeldung gilt nur für $appName."
             setPadding(0, dp(8), 0, 0)
         }
         l.addView(fuss)
+        begleitHinweis = text(13f, Color.WHITE, false).apply {
+            setPadding(0, dp(10), 0, 0)
+            visibility = View.GONE
+        }
+        l.addView(begleitHinweis)
         return l
     }
 }

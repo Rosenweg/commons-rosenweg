@@ -11,8 +11,13 @@
 
     <!-- Zugang der am geteilten Telefon angemeldeten Person von Rosenweg Gerät (nur Rosenweg-Signatur) -->
     <uses-permission android:name="ch.rosenweg4303.permission.ANLAGE" />
+    <!-- Welle 4: Begleit-App Rosenweg Anmeldung (privates Handy, nur Rosenweg-Signatur) -->
+    <uses-permission android:name="ch.rosenweg4303.permission.ANMELDUNG" />
     <queries>
         <provider android:authorities="ch.rosenweg4303.telefon.anlage" />
+        <provider android:authorities="ch.rosenweg4303.anmeldung.zugang" />
+        <!-- "Jetzt anmelden" als Rueckfall, wenn anmeldung_anfordern fehlt -->
+        <package android:name="ch.rosenweg4303.anmeldung" />
         <!-- 0.15.3: andere Rosenweg-Apps an ihrer Kennung erkennen (RosenwegApp.installierte) -->
         <intent>
             <action android:name="ch.rosenweg4303.IST_ROSENWEG_APP" />

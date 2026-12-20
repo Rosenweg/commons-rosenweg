@@ -261,6 +261,7 @@ class WebDav(private val konto: Konto, private val appName: String) {
 
     /** Widerruft das App-Passwort auf dem Server (Abmelden). Fehler sind egal. */
     fun appPasswortWiderrufen() {
+        if (konto.fremd) return   // gehoert Rosenweg Gerät bzw. der Begleit-App, die widerrufen selbst
         try {
             Http.client.newCall(
                 Request.Builder().url("${konto.server}/ocs/v2.php/core/apppassword")
