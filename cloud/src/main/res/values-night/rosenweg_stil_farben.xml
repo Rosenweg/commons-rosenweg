@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Rosenweg-Design (RosenwegStil.DUNKEL) -->
+    <color name="rosenweg_stil_primary">#FFB2BF</color>
+    <color name="rosenweg_stil_surface">#191112</color>
+    <color name="rosenweg_stil_on_surface">#F0DEE0</color>
+    <color name="rosenweg_stil_on_surface_variant">#D6C2C4</color>
+    <color name="rosenweg_stil_dialog">#261D1F</color>
+</resources>

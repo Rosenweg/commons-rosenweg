@@ -1,5 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Anmelde-/Statusseite der Rosenweg-Nextcloud -->
-    <style name="RosenwegCloud.Anmelden" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar" /><!-- DayNight erst ab API 29: values-v29 -->
+    <!-- Anmelde-/Statusseite der Rosenweg-Nextcloud, Seiten von Rosenweg Anmeldung: Rosenweg-Design
+         (RosenwegStil). DayNight gibt es im Framework erst ab API 29 (values-v29); darunter hell. -->
+    <style name="RosenwegCloud.Anmelden" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+        <item name="android:colorAccent">@color/rosenweg_stil_primary</item>
+        <item name="android:colorPrimary">@color/rosenweg_stil_primary</item>
+        <item name="android:windowBackground">@color/rosenweg_stil_surface</item>
+        <item name="android:textColorPrimary">@color/rosenweg_stil_on_surface</item>
+        <item name="android:textColorSecondary">@color/rosenweg_stil_on_surface_variant</item>
+        <item name="android:alertDialogTheme">@style/RosenwegStil.Dialog</item>
+    </style>
+
+    <style name="RosenwegStil.Dialog" parent="@android:style/Theme.DeviceDefault.Light.Dialog.Alert">
+        <item name="android:colorAccent">@color/rosenweg_stil_primary</item>
+        <item name="android:colorBackground">@color/rosenweg_stil_dialog</item>
+        <item name="android:textColorPrimary">@color/rosenweg_stil_on_surface</item>
+        <item name="android:textColorSecondary">@color/rosenweg_stil_on_surface_variant</item>
+    </style>
 </resources>

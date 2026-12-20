@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dialog im Rosenweg-Design, dunkel (hell: values/rosenweg_cloud_theme.xml) -->
+    <style name="RosenwegStil.Dialog" parent="@android:style/Theme.DeviceDefault.Dialog.Alert">
+        <item name="android:colorAccent">@color/rosenweg_stil_primary</item>
+        <item name="android:colorBackground">@color/rosenweg_stil_dialog</item>
+        <item name="android:textColorPrimary">@color/rosenweg_stil_on_surface</item>
+        <item name="android:textColorSecondary">@color/rosenweg_stil_on_surface_variant</item>
+    </style>
+</resources>
