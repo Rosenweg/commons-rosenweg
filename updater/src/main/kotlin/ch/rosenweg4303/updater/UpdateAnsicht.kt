@@ -28,7 +28,7 @@ import android.widget.TextView
  */
 class UpdateAnsicht(private val c: Context, private val dunkel: Boolean = istDunkel(c), gruppeFest: Int? = null, logo: android.graphics.drawable.Drawable? = null) {
 
-    /** Farben wie rosenweg_basis (Material 3 aus #8B1E3F), Kopf in der Gruppenfarbe. */
+    /** Flaechen wie rosenweg_basis, Kopf in der Gruppenfarbe (ohne Gruppe Logo-Rot). */
     private val grund = if (dunkel) 0xFF1A1112.toInt() else 0xFFFFF8F7.toInt()
     private val karte = if (dunkel) 0xFF271D1E.toInt() else 0xFFFFFFFF.toInt()
     private val rahmen = if (dunkel) 0xFF524345.toInt() else 0xFFE7D6D7.toInt()
@@ -259,7 +259,7 @@ class UpdateAnsicht(private val c: Context, private val dunkel: Boolean = istDun
                 "bewohner" -> 0xFFD62828.toInt()
                 "technik" -> 0xFF2E6B4F.toInt()
                 "verwaltung", "ausschuss" -> 0xFF1E3A8A.toInt()
-                else -> 0xFF8B1E3F.toInt()   // Rosenweg-Grundton
+                else -> 0xFFD32F2F.toInt()   // Rosenweg-Grundton = Logo-Rot (wie rosenweg_basis)
             }
         }
     }

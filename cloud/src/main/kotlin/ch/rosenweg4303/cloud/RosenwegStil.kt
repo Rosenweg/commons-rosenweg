@@ -22,9 +22,10 @@ import ch.rosenweg4303.anmeldeschirm.AnmeldeOberflaeche
 /**
  * Rosenweg-Design fuer die nativen Seiten ohne Fossify-Oberflaeche (Rosenweg Anmeldung,
  * Rosenweg-Nextcloud-Seite der Apps): dieselben Farben wie die Flutter-Apps (rosenweg_basis
- * rosenwegThema = Material 3, ColorScheme.fromSeed(#8B1E3F, tonalSpot), hell und dunkel nach
+ * rosenwegThema = Material 3, ColorScheme.fromSeed(Logo-Rot #D32F2F, fidelity), hell und dunkel nach
  * System) und dieselben Formen (FilledButton/OutlinedButton als Pille, Karten mit 12 dp Ecken).
- * Die Werte sind aus rosenwegThema ausgelesen (Stefan 20.12.2026: "im Rosenweg-Design").
+ * Die Werte sind aus rosenwegThema ausgelesen (Stefan 20.12.2026: "im Rosenweg-Design"; Logo-Rot
+ * statt Altrosa #8E4958 seit 0.18.2, rosenweg_basis test/farben_test.dart gibt sie aus).
  *
  *     val inhalt = RosenwegStil.seite(this, "Rosenweg Anmeldung")
  *     inhalt.addView(RosenwegStil.text(this, "Angemeldet als …"))
@@ -52,22 +53,22 @@ object RosenwegStil {
 
     @JvmField
     val HELL = Farben(
-        primary = 0xFF8E4958.toInt(), onPrimary = 0xFFFFFFFF.toInt(),
-        primaryContainer = 0xFFFFD9DE.toInt(), onPrimaryContainer = 0xFF713341.toInt(),
-        surface = 0xFFFFF8F7.toInt(), onSurface = 0xFF22191B.toInt(), onSurfaceVariant = 0xFF524345.toInt(),
-        surfaceContainerLow = 0xFFFFF0F1.toInt(), surfaceContainer = 0xFFFBEAEB.toInt(),
-        outline = 0xFF847375.toInt(), outlineVariant = 0xFFD6C2C4.toInt(),
+        primary = 0xFFAF101A.toInt(), onPrimary = 0xFFFFFFFF.toInt(),
+        primaryContainer = 0xFFD32F2F.toInt(), onPrimaryContainer = 0xFFFFF2F0.toInt(),
+        surface = 0xFFFFF8F7.toInt(), onSurface = 0xFF271816.toInt(), onSurfaceVariant = 0xFF5B403D.toInt(),
+        surfaceContainerLow = 0xFFFFF0EF.toInt(), surfaceContainer = 0xFFFFE9E7.toInt(),
+        outline = 0xFF8F6F6C.toInt(), outlineVariant = 0xFFE4BEBA.toInt(),
         error = 0xFFBA1A1A.toInt(), errorContainer = 0xFFFFDAD6.toInt(), onErrorContainer = 0xFF93000A.toInt(),
         dunkel = false,
     )
 
     @JvmField
     val DUNKEL = Farben(
-        primary = 0xFFFFB2BF.toInt(), onPrimary = 0xFF561D2B.toInt(),
-        primaryContainer = 0xFF713341.toInt(), onPrimaryContainer = 0xFFFFD9DE.toInt(),
-        surface = 0xFF191112.toInt(), onSurface = 0xFFF0DEE0.toInt(), onSurfaceVariant = 0xFFD6C2C4.toInt(),
-        surfaceContainerLow = 0xFF22191B.toInt(), surfaceContainer = 0xFF261D1F.toInt(),
-        outline = 0xFF9F8C8E.toInt(), outlineVariant = 0xFF524345.toInt(),
+        primary = 0xFFFFB3AC.toInt(), onPrimary = 0xFF680008.toInt(),
+        primaryContainer = 0xFFD32F2F.toInt(), onPrimaryContainer = 0xFFFFF2F0.toInt(),
+        surface = 0xFF1E0F0E.toInt(), onSurface = 0xFFF9DCD9.toInt(), onSurfaceVariant = 0xFFE4BEBA.toInt(),
+        surfaceContainerLow = 0xFF271816.toInt(), surfaceContainer = 0xFF2C1B1A.toInt(),
+        outline = 0xFFAB8985.toInt(), outlineVariant = 0xFF5B403D.toInt(),
         error = 0xFFFFB4AB.toInt(), errorContainer = 0xFF93000A.toInt(), onErrorContainer = 0xFFFFDAD6.toInt(),
         dunkel = true,
     )
