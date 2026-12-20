@@ -12,7 +12,6 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
-import android.util.Log
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -132,6 +131,11 @@ class RosenwegAnmeldeSchirm : Activity() {
     private lateinit var nurHierKnopf: Button
     private lateinit var begleitHinweis: TextView
     private lateinit var fuss: TextView
+    /** 0.19.0: dezenter Knopf "Problem melden" ganz unten (geht ohne Anmeldung). */
+    private lateinit var problemKnopf: TextView
+    /** 0.19.0: Hinweis "Anmeldung nicht zurueckgekommen" mit Knopf (nach 2 min ohne Ruecksprung). */
+    private lateinit var haengtRahmen: LinearLayout
+    private val haengtPruefer = Runnable { haengtPruefen() }
     /** Stand der Begleit-App beim letzten [grundzustand]. */
     private var begleit: BegleitApp.Art = BegleitApp.Art.FEHLT
     /** "Nur in dieser App anmelden" gewaehlt. */
@@ -166,6 +170,8 @@ class RosenwegAnmeldeSchirm : Activity() {
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
+        Protokoll.einrichten(this)
+        Protokoll.i(TAG, "Anmeldeschirm geöffnet, Begleit-App ${BegleitApp.zustand(this).art}")
         setContentView(baue())
         // Edge-to-edge (targetSdk 36): Grund unter den Leisten, helle Symbole; Farben nur noch < API 35
         Rand.leistenSymbole(this, hell = true, grund = f.grund)
@@ -193,9 +199,11 @@ class RosenwegAnmeldeSchirm : Activity() {
         laeuft = true
         if (!prueft) grundzustand()
         if (kameraAn) kameraStarten() else leserEin()
+        haengtPruefen()
     }
 
     override fun onPause() {
+        ui.removeCallbacks(haengtPruefer)
         laeuft = false
         leserAus()
         if (kameraAn) kamera.pause()
@@ -204,6 +212,7 @@ class RosenwegAnmeldeSchirm : Activity() {
 
     override fun onDestroy() {
         ui.removeCallbacks(kameraZeitAus)
+        ui.removeCallbacks(haengtPruefer)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             (zurueckRuf as? OnBackInvokedCallback)?.let { onBackInvokedDispatcher.unregisterOnBackInvokedCallback(it) }
         }
@@ -281,7 +290,7 @@ class RosenwegAnmeldeSchirm : Activity() {
             } catch (e: NextcloudZugang.Fehler) {
                 e.message ?: "nicht möglich"
             } catch (e: Exception) {
-                Log.w(TAG, "Nextcloud: ${e.javaClass.simpleName}")
+                Protokoll.w(TAG, "Nextcloud: ${e.javaClass.simpleName}")
                 "keine Verbindung"
             }
             ui.post {
@@ -309,7 +318,7 @@ class RosenwegAnmeldeSchirm : Activity() {
         try {
             n.enableReaderMode(this, { tag -> karte(Kartenleser.uid(tag)) }, Kartenleser.FLAGS, null)
         } catch (e: Exception) {
-            Log.w(TAG, "Kartenleser: ${e.javaClass.simpleName}")
+            Protokoll.w(TAG, "Kartenleser: ${e.javaClass.simpleName}")
         }
     }
 
@@ -329,7 +338,7 @@ class RosenwegAnmeldeSchirm : Activity() {
             } catch (e: KartenSitzung.Fehler) {
                 ui.post { fehler(e.message ?: "Anmelden fehlgeschlagen") }
             } catch (e: Exception) {
-                Log.w(TAG, "Karte: ${e.javaClass.simpleName}")
+                Protokoll.w(TAG, "Karte: ${e.javaClass.simpleName}")
                 ui.post { fehler("Keine Verbindung zum Rosenweg") }
             }
         }.start()
@@ -425,7 +434,7 @@ class RosenwegAnmeldeSchirm : Activity() {
             } catch (e: KartenSitzung.Fehler) {
                 ui.post { fehler(e.message ?: "Anmelden fehlgeschlagen") }
             } catch (e: Exception) {
-                Log.w(TAG, "QR: ${e.javaClass.simpleName}")
+                Protokoll.w(TAG, "QR: ${e.javaClass.simpleName}")
                 ui.post { fehler("Keine Verbindung zum Rosenweg") }
             }
         }.start()
@@ -447,6 +456,7 @@ class RosenwegAnmeldeSchirm : Activity() {
         nurHierKnopf.visibility = View.GONE
         fuss.visibility = View.VISIBLE
         begleitHinweisSetzen()
+        problemKnopfSetzen()
         kopf.text = "$appName · zum Benutzen anmelden"
         kopf.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
         kopf.setTextColor(f.hell)
@@ -518,6 +528,7 @@ class RosenwegAnmeldeSchirm : Activity() {
         hinweis.text = "Die App „Rosenweg Anmeldung“ ist installiert. Melde dich dort an,\ndann ist auch $appName angemeldet."
         begleitKnopf.visibility = View.VISIBLE
         nurHierKnopf.visibility = View.VISIBLE
+        problemKnopfSetzen()
     }
 
     /** Hinweis unter den Knoepfen je nach Stand der Begleit-App (fehlt, zu alt, kein Recht, entzogen). */
@@ -534,6 +545,33 @@ class RosenwegAnmeldeSchirm : Activity() {
         begleitHinweis.visibility = if (text == null || kameraAn) View.GONE else View.VISIBLE
         begleitHinweis.isClickable = link
         begleitHinweis.setOnClickListener(if (link) View.OnClickListener { appsSeite() } else null)
+    }
+
+    // ─── Problem melden (0.19.0) ────────────────────────────────────────────
+
+    /** Dezenter Knopf unten: nicht beim Scannen und nicht, solange der Hinweis ihn schon anbietet. */
+    private fun problemKnopfSetzen() {
+        problemKnopf.visibility = if (kameraAn || haengtRahmen.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+    }
+
+    /**
+     * Browser-Anmeldung vor mehr als 2 Minuten gestartet und kein Ruecksprung: Hinweis mit Knopf
+     * zeigen (nie automatisch senden). Ist es noch nicht so weit, nochmals pruefen, solange der
+     * Schirm sichtbar ist.
+     */
+    private fun haengtPruefen() {
+        ui.removeCallbacks(haengtPruefer)
+        if (isFinishing) return
+        val rest = Problembericht.haengtIn(this)
+        val zeigen = rest == 0L && !prueft && !kameraAn && !wahl()
+        if (zeigen && haengtRahmen.visibility != View.VISIBLE) Protokoll.w(TAG, "Hinweis: Anmeldung nicht zurückgekommen")
+        haengtRahmen.visibility = if (zeigen) View.VISIBLE else View.GONE
+        if (!prueft) problemKnopfSetzen()
+        if (rest > 0 && laeuft) ui.postDelayed(haengtPruefer, rest + 500)
+    }
+
+    private fun problemMelden() {
+        Problembericht.dialog(this) { if (!isFinishing) haengtPruefen() }
     }
 
     private fun appsSeite() {
@@ -553,7 +591,7 @@ class RosenwegAnmeldeSchirm : Activity() {
         kopf.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26f)
         kopf.setTextColor(Color.WHITE)
         for (v in listOf(kartenHinweis, hinweis, meldung, nfcKnopf, kontoKnopf, qrKnopf, kameraRahmen, obenPlatz, untenPlatz,
-            begleitKnopf, nurHierKnopf, begleitHinweis)) {
+            begleitKnopf, nurHierKnopf, begleitHinweis, problemKnopf, haengtRahmen)) {
             v.visibility = View.GONE
         }
         logo.visibility = View.VISIBLE
@@ -576,6 +614,7 @@ class RosenwegAnmeldeSchirm : Activity() {
             prueft = false
             if (!isFinishing) grundzustand()
             if (laeuft) leserEin()
+            haengtPruefen()
         }, 8000)
     }
 
@@ -637,6 +676,22 @@ class RosenwegAnmeldeSchirm : Activity() {
         }
         l.addView(meldung)
 
+        // 0.19.0: Anmeldung im Browser haengt (kein Ruecksprung nach 2 min)
+        haengtRahmen = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(0, dp(16), 0, 0)
+            visibility = View.GONE
+            addView(text(15f, Color.WHITE, true).apply {
+                text = "Die Anmeldung ist nicht zurückgekommen. Problem melden?"
+                setPadding(0, 0, 0, dp(10))
+            })
+            addView(O.knopf(this@RosenwegAnmeldeSchirm, "Problem melden", f.knopfDunkel).apply {
+                setOnClickListener { problemMelden() }
+            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(48)))
+        }
+        l.addView(haengtRahmen, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+
         untenPlatz = View(this)
         l.addView(untenPlatz, LinearLayout.LayoutParams(1, 0, 1f))
 
@@ -650,7 +705,13 @@ class RosenwegAnmeldeSchirm : Activity() {
         l.addView(nfcKnopf, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(48)).apply { bottomMargin = dp(10) })
 
         kontoKnopf = O.knopf(this, O.KONTO_KNOPF, f.knopf).apply {
-            setOnClickListener { RosenwegAnmeldung.starten(this@RosenwegAnmeldeSchirm) }
+            setOnClickListener {
+                try {
+                    RosenwegAnmeldung.starten(this@RosenwegAnmeldeSchirm)
+                } catch (e: android.content.ActivityNotFoundException) {
+                    meldung("Kein Browser gefunden. Melde dich mit der Karte oder per QR-Code an.")
+                }
+            }
         }
         l.addView(kontoKnopf, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(52)).apply { bottomMargin = dp(10) })
 
@@ -690,6 +751,15 @@ class RosenwegAnmeldeSchirm : Activity() {
             visibility = View.GONE
         }
         l.addView(begleitHinweis)
+        problemKnopf = text(12f, f.hell, false).apply {
+            text = "Problem melden"
+            paintFlags = paintFlags or android.graphics.Paint.UNDERLINE_TEXT_FLAG
+            setPadding(dp(16), dp(12), dp(16), dp(2))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { problemMelden() }
+        }
+        l.addView(problemKnopf, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         return l
     }
 }

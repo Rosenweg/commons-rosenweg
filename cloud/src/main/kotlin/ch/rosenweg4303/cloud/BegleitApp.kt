@@ -9,7 +9,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Looper
-import android.util.Log
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
@@ -94,6 +93,7 @@ object BegleitApp {
 
     /** Roher Aufruf; null = fehlt, leeres Bundle = zu alt. Wirft SecurityException ohne Recht. */
     private fun rufen(c: Context, methode: String): Bundle? {
+        Protokoll.einrichten(c)
         if (!da(c)) return null
         empfangen(c)
         return c.contentResolver.call(URI, methode, null, null)
@@ -114,10 +114,10 @@ object BegleitApp {
         val b = try {
             rufen(c, "zustand") ?: return Zustand(Art.FEHLT)
         } catch (e: SecurityException) {
-            Log.w(TAG, "zustand: keine Berechtigung")
+            Protokoll.w(TAG, "zustand: keine Berechtigung")
             return Zustand(Art.KEIN_RECHT)
         } catch (e: Exception) {   // Begleit-App gerade abgestuerzt/aktualisiert
-            Log.w(TAG, "zustand: ${e.javaClass.simpleName}")
+            Protokoll.w(TAG, "zustand: ${e.javaClass.simpleName}")
             return Zustand(Art.FEHLT)
         }
         if (b.getBoolean("geraet_da", false)) return Zustand(Art.FEHLT, grund = "geraet_da")
@@ -157,7 +157,7 @@ object BegleitApp {
         return when (val grund = b.getString("grund")) {
             "netz", "zeit", "server", "gebremst" -> throw java.io.IOException("Rosenweg Anmeldung: $grund")
             else -> {
-                if (grund != null) Log.i(TAG, "zugang_token: $grund")
+                if (grund != null) Protokoll.i(TAG, "zugang_token: $grund")
                 if (grund == "nicht_angemeldet" || grund == "zugang_entzogen") zustandCache = null
                 null
             }
@@ -208,7 +208,7 @@ object BegleitApp {
                     Hochladen.anstossen(ctx)
                     Einstellungen.abgleichen(ctx)
                 } catch (e: Exception) {
-                    Log.w(TAG, "nextcloud_konto: ${e.javaClass.simpleName}")
+                    Protokoll.w(TAG, "nextcloud_konto: ${e.javaClass.simpleName}")
                 }
             }.start()
             return null
@@ -216,7 +216,7 @@ object BegleitApp {
         return try {
             nextcloudKonto(c)
         } catch (e: Exception) {
-            Log.w(TAG, "nextcloud_konto: ${(e as? Fehler)?.grund ?: e.javaClass.simpleName}")
+            Protokoll.w(TAG, "nextcloud_konto: ${(e as? Fehler)?.grund ?: e.javaClass.simpleName}")
             null
         }
     }
@@ -232,14 +232,16 @@ object BegleitApp {
         try {
             if (pi != null) {
                 pi.send()
+                Problembericht.anmeldungGestartet(a, Problembericht.WEG_BEGLEIT_APP)
                 return true
             }
             a.packageManager.getLaunchIntentForPackage(PAKET)?.let {
                 a.startActivity(it)
+                Problembericht.anmeldungGestartet(a, Problembericht.WEG_BEGLEIT_APP)
                 return true
             }
         } catch (e: Exception) {
-            Log.w(TAG, "anmeldung_anfordern: ${e.javaClass.simpleName}")
+            Protokoll.w(TAG, "anmeldung_anfordern: ${e.javaClass.simpleName}")
         }
         return false
     }
@@ -280,9 +282,10 @@ object BegleitApp {
                 override fun onReceive(ctx: Context, i: Intent) {
                     vergessen()
                     val an = i.action == ANGEMELDET
-                    Log.i(TAG, if (an) "angemeldet" else "abgemeldet")
+                    Protokoll.i(TAG, if (an) "angemeldet" else "abgemeldet")
+                    if (an) Problembericht.anmeldungZurueck(ctx, null)
                     if (an) Migration.anstossen(ctx.applicationContext)
-                    for (b in beobachter) try { b(an) } catch (e: Exception) { Log.w(TAG, "Beobachter: ${e.javaClass.simpleName}") }
+                    for (b in beobachter) try { b(an) } catch (e: Exception) { Protokoll.w(TAG, "Beobachter: ${e.javaClass.simpleName}") }
                 }
             }
             val f = IntentFilter().apply { addAction(ANGEMELDET); addAction(ABGEMELDET) }
@@ -296,7 +299,7 @@ object BegleitApp {
                 }
                 empfaenger = r
             } catch (e: Exception) {
-                Log.w(TAG, "Empfaenger: ${e.javaClass.simpleName}")
+                Protokoll.w(TAG, "Empfaenger: ${e.javaClass.simpleName}")
             }
         }
     }
@@ -328,7 +331,7 @@ internal object Migration {
             try {
                 if (uebernehmen(ctx)) erledigt = z.sitzung
             } catch (e: Exception) {
-                Log.w(TAG, "uebernehmen: ${e.javaClass.simpleName}")
+                Protokoll.w(TAG, "uebernehmen: ${e.javaClass.simpleName}")
             } finally {
                 laeuft = false
             }
@@ -348,7 +351,7 @@ internal object Migration {
             // Fossify-Forks bekommen kein Token (kein_api_zugang): dann zaehlt das Nextcloud-Konto
             val ncOk = !ok && try { BegleitApp.nextcloudKonto(c); true } catch (e: Exception) { false }
             if (!ok && !ncOk) return false
-            Log.i(TAG, "eigene Anmeldung abgemeldet, ab jetzt über Rosenweg Anmeldung")
+            Protokoll.i(TAG, "eigene Anmeldung abgemeldet, ab jetzt über Rosenweg Anmeldung")
             RosenwegAnmeldung.eigeneAbmelden(c)
         }
         // 2. Eigenes Nextcloud-Konto: erst die Begleit-App fragen, dann das alte widerrufen
@@ -359,7 +362,7 @@ internal object Migration {
             return e.grund == "kein_api_zugang"   // ohne Nextcloud von der Begleit-App: eigenes behalten
         }
         if (Hochladen.ausstehend(c) + Hochladen.fehlgeschlagen(c) > 0) {
-            Log.i(TAG, "eigenes Nextcloud-Passwort bleibt, bis die Warteschlange leer ist")
+            Protokoll.i(TAG, "eigenes Nextcloud-Passwort bleibt, bis die Warteschlange leer ist")
             Hochladen.anstossen(c)
             return false
         }
@@ -367,7 +370,7 @@ internal object Migration {
         try {
             WebDav(alt, NextcloudZugang.appName(c)).appPasswortWiderrufen()
         } catch (e: Exception) {
-            Log.w(TAG, "altes App-Passwort widerrufen: ${e.javaClass.simpleName}")
+            Protokoll.w(TAG, "altes App-Passwort widerrufen: ${e.javaClass.simpleName}")
         }
         Einstellungen.abgleichen(c)
         return true

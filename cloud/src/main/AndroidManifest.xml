@@ -22,6 +22,12 @@
         <intent>
             <action android:name="ch.rosenweg4303.IST_ROSENWEG_APP" />
         </intent>
+        <!-- 0.19.0: Problembericht nennt den Standardbrowser (Paket, Version); ab Android 11 nur so sichtbar -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
     </queries>
 
     <application>
@@ -91,6 +97,28 @@
             <meta-data
                 android:name="ch.rosenweg4303.einstellung.stand"
                 android:value="ch.rosenweg4303.cloud.CloudStatus" />
+        </activity>
+        <!-- 0.19.0: Baustein "Problem melden" im Rosenweg-Abschnitt der Einstellungen; zeigt nur den
+             Dialog (Problembericht.dialog) ueber der Einstellungsseite -->
+        <activity
+            android:name="ch.rosenweg4303.cloud.ProblemMeldenActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/rosenweg_problem_melden"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="ch.rosenweg4303.EINSTELLUNG" />
+            </intent-filter>
+            <meta-data
+                android:name="ch.rosenweg4303.einstellung.titel"
+                android:resource="@string/rosenweg_problem_melden" />
+            <meta-data
+                android:name="ch.rosenweg4303.einstellung.text"
+                android:resource="@string/rosenweg_problem_melden_text" />
+            <meta-data
+                android:name="ch.rosenweg4303.einstellung.reihenfolge"
+                android:value="30" />
         </activity>
     </application>
 </manifest>

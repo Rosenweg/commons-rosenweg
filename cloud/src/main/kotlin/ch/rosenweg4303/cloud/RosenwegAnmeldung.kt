@@ -8,7 +8,6 @@ import android.os.Bundle
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
-import android.util.Log
 import android.widget.Toast
 import okhttp3.FormBody
 import okhttp3.OkHttpClient
@@ -66,7 +65,10 @@ object RosenwegAnmeldung {
 
     class Fehler(meldung: String) : Exception(meldung)
 
-    private fun prefs(c: Context) = c.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private fun prefs(c: Context): android.content.SharedPreferences {
+        Protokoll.einrichten(c)
+        return c.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    }
 
     fun rueckSprung(c: Context) = "${c.packageName}:/anmeldung"
 
@@ -138,7 +140,17 @@ object RosenwegAnmeldung {
             "&redirect_uri=${enc(rueckSprung(a))}&scope=${enc(SCOPES)}" +
             "&state=$state&code_challenge=$challenge&code_challenge_method=S256" +
             (if (bestaetigen) "&prompt=login&max_age=0" else "")
-        a.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        // Fuer "Problem melden": Weg und Zeit merken; kommt nach 2 min nichts zurueck, bietet der
+        // Anmeldeschirm den Bericht an. Nie die URL loggen (state, challenge).
+        Problembericht.anmeldungGestartet(a, Problembericht.WEG_BROWSER)
+        Protokoll.i(TAG, "Browser-Anmeldung geöffnet" + (if (bestaetigen) " (bestätigen)" else ""))
+        try {
+            a.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (e: android.content.ActivityNotFoundException) {
+            Protokoll.e(TAG, "kein Browser für die Anmeldung", e)
+            Problembericht.anmeldungZurueck(a, "kein Browser")
+            throw e
+        }
     }
 
     /** Ruecksprung auswerten (blockierend, nicht im UI-Thread). */
@@ -147,6 +159,10 @@ object RosenwegAnmeldung {
         val verifier = p.getString("verifier", null)
         val state = p.getString("state", null)
         p.edit().remove("verifier").remove("state").commit()
+        // Nur ob etwas da ist, nie Werte (code, state); error ist ein fester Begriff (access_denied ...)
+        Protokoll.i(TAG, "Rücksprung: error=${antwort.getQueryParameter("error") ?: "-"}, " +
+            "Code ${if (antwort.getQueryParameter("code") != null) "da" else "fehlt"}, " +
+            "Zustand ${if (state != null && antwort.getQueryParameter("state") == state) "passt" else "passt nicht"}")
         if (antwort.getQueryParameter("error") != null) throw Fehler("Anmeldung abgebrochen")
         val code = antwort.getQueryParameter("code") ?: throw Fehler("Anmeldung abgebrochen")
         if (verifier == null || state == null || antwort.getQueryParameter("state") != state) {
@@ -169,9 +185,9 @@ object RosenwegAnmeldung {
                     }
                 }
         } catch (e: Exception) {
-            Log.w(TAG, "userinfo: ${e.javaClass.simpleName}")
+            Protokoll.w(TAG, "userinfo", e)
         }
-        Log.i(TAG, "angemeldet")
+        Protokoll.i(TAG, "angemeldet (Browser)")
     }
 
     /**
@@ -209,7 +225,7 @@ object RosenwegAnmeldung {
                 zugang
             }
             Erneuern.UNGUELTIG -> {
-                Log.w(TAG, "Refresh-Token abgelehnt ($code) - Anmeldung verworfen")
+                Protokoll.w(TAG, "Refresh-Token abgelehnt ($code) - Anmeldung verworfen")
                 kontoVergessen(c)
                 null
             }
@@ -265,7 +281,7 @@ object RosenwegAnmeldung {
         tokenHttp.newCall(Request.Builder().url("$AUTHENTIK/token/").post(body).build()).execute().use { r ->
             val text = r.body?.string().orEmpty()
             if (r.isSuccessful) return JSONObject(text)
-            Log.w(TAG, "Token: ${r.code}")
+            Protokoll.w(TAG, "Token-Antwort ${r.code}")
             return null
         }
     }
@@ -307,7 +323,7 @@ object RosenwegAnmeldung {
         c.init(Cipher.DECRYPT_MODE, schluessel(), GCMParameterSpec(128, Base64.decode(iv, Base64.NO_WRAP)))
         String(c.doFinal(Base64.decode(daten, Base64.NO_WRAP)))
     } catch (e: Exception) {
-        Log.w(TAG, "Refresh-Token nicht lesbar: ${e.javaClass.simpleName}")
+        Protokoll.w(TAG, "Refresh-Token nicht lesbar", e)
         prefs(ctx).edit().remove("rt").apply()
         null
     }
@@ -327,10 +343,12 @@ class RosenwegAnmeldungActivity : Activity() {
         Thread {
             val meldung = try {
                 RosenwegAnmeldung.abschliessen(app, antwort)
+                Problembericht.anmeldungZurueck(app, null)
                 "Angemeldet" + (RosenwegAnmeldung.name(app)?.takeIf { it.isNotEmpty() }?.let { " als $it" } ?: "")
             } catch (e: RosenwegAnmeldung.Fehler) {
-                e.message ?: "Anmeldung fehlgeschlagen"
+                (e.message ?: "Anmeldung fehlgeschlagen").also { Problembericht.anmeldungZurueck(app, it) }
             } catch (e: Exception) {
+                Problembericht.anmeldungZurueck(app, "Keine Verbindung zum Rosenweg (${e.javaClass.simpleName})")
                 "Keine Verbindung zum Rosenweg"
             }
             runOnUiThread {

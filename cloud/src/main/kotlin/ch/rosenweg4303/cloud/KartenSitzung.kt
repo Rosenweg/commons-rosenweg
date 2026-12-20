@@ -6,7 +6,6 @@ import android.provider.Settings
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
-import android.util.Log
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -53,7 +52,10 @@ object KartenSitzung {
     /** Antwort des Servers mit Text fuer die Person (und Status fuer die Anzeige). */
     class Fehler(meldung: String, val status: Int = 0) : Exception(meldung)
 
-    private fun prefs(c: Context) = c.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private fun prefs(c: Context): android.content.SharedPreferences {
+        Protokoll.einrichten(c)
+        return c.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    }
 
     fun angemeldet(c: Context) = prefs(c).getString("sitzung", null) != null
     fun name(c: Context): String? = prefs(c).getString("name", null)
@@ -138,13 +140,32 @@ object KartenSitzung {
      * Karte einloesen (blockierend, nicht im UI-Thread). Wirft [Fehler] mit Text fuer die Person.
      * Eine schon bestehende Karten-Sitzung dieser App wird am Server ersetzt.
      */
-    fun anmelden(c: Context, uid: String) = sitzungHolen(c, "/api/apps/karte-anmelden", "uid", uid, "mit Karte")
+    fun anmelden(c: Context, uid: String) = gemerkt(c, Problembericht.WEG_KARTE) {
+        sitzungHolen(c, "/api/apps/karte-anmelden", "uid", uid, "mit Karte")
+    }
 
     /**
      * Gescannten Anmelde-QR ("RWAPP1:...") einloesen (blockierend, nicht im UI-Thread). Der QR ist
      * einmalig und kurz gueltig; wirft [Fehler] mit Text fuer die Person.
      */
-    fun anmeldenMitQr(c: Context, inhalt: String) = sitzungHolen(c, "/api/apps/qr-anmelden", "token", inhalt, "mit QR-Code")
+    fun anmeldenMitQr(c: Context, inhalt: String) = gemerkt(c, Problembericht.WEG_QR) {
+        sitzungHolen(c, "/api/apps/qr-anmelden", "token", inhalt, "mit QR-Code")
+    }
+
+    /** Weg, Zeit und Ergebnis fuer "Problem melden" merken (nie UID oder QR-Inhalt). */
+    private inline fun gemerkt(c: Context, weg: String, anmelden: () -> Unit) {
+        Problembericht.anmeldungGestartet(c, weg)
+        try {
+            anmelden()
+        } catch (e: Fehler) {
+            Problembericht.anmeldungZurueck(c, (e.message ?: "Fehler") + if (e.status != 0) " (${e.status})" else "")
+            throw e
+        } catch (e: Exception) {
+            Problembericht.anmeldungZurueck(c, e.javaClass.simpleName)
+            throw e
+        }
+        Problembericht.anmeldungZurueck(c, null)
+    }
 
     private fun sitzungHolen(c: Context, pfad: String, feld: String, wert: String, wie: String) {
         val alias = ALIAS_PRAEFIX + java.util.UUID.randomUUID().toString().replace("-", "")
@@ -172,7 +193,7 @@ object KartenSitzung {
             .putString("name", j.optString("name")).putString("email", j.optString("email"))
             .putString("weg", wie).apply()
         if (alt != alias) schluesselWeg(alt)   // die alte Sitzung hat der Server ersetzt
-        Log.i(TAG, "$wie angemeldet")
+        Protokoll.i(TAG, "$wie angemeldet")
     }
 
     private fun uebernehmen(j: JSONObject) {
@@ -194,7 +215,7 @@ object KartenSitzung {
     /** Zwei Schritte: Herausforderung holen, unterschreiben. null = Sitzung am Server beendet. */
     private fun erneuern(id: String, alias: String): JSONObject? {
         val (s1, h) = post("/api/apps/sitzung/erneuern", JSONObject().put("sitzung", id))
-        if (s1 == 401) return null.also { Log.i(TAG, "Erneuern: ${h.optString("grund")}") }
+        if (s1 == 401) return null.also { Protokoll.i(TAG, "Erneuern: ${h.optString("grund")}") }
         if (s1 != 200) throw java.io.IOException("Erneuern: $s1")
         val herausforderung = h.getString("herausforderung")
         val unterschrift = try {
@@ -204,13 +225,13 @@ object KartenSitzung {
         }
         val (s2, j) = post("/api/apps/sitzung/erneuern", JSONObject().put("sitzung", id)
             .put("herausforderung", herausforderung).put("unterschrift", unterschrift))
-        if (s2 == 401) return null.also { Log.i(TAG, "Erneuern: ${j.optString("grund")}") }
+        if (s2 == 401) return null.also { Protokoll.i(TAG, "Erneuern: ${j.optString("grund")}") }
         if (s2 != 200) throw java.io.IOException("Erneuern: $s2")
         return j
     }
 
     private fun weg(c: Context, warum: String): String? {
-        Log.i(TAG, warum)
+        Protokoll.i(TAG, warum)
         vergessen(c)
         return null
     }
@@ -243,7 +264,7 @@ object KartenSitzung {
                 val token = z ?: alias?.let { erneuern(id, it)?.optString("zugang") }
                 if (!token.isNullOrEmpty()) post("/api/apps/sitzung/abmelden", JSONObject(), token)
             } catch (e: Exception) {
-                Log.w(TAG, "Abmelden am Server: ${e.javaClass.simpleName}")
+                Protokoll.w(TAG, "Abmelden am Server: ${e.javaClass.simpleName}")
             } finally {
                 schluesselWeg(alias)
             }
