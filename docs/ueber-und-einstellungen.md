@@ -170,6 +170,7 @@ Ein Modul (oder eine App) meldet eine Zeile im Rosenweg-Abschnitt so an:
 |---|---|---|---|
 | Konto und Nextcloud → `AnmeldenActivity` | cloud | 10 | `CloudStatus.stand` (= `kurz`) |
 | Nach Updates suchen → `UpdateActivity` | updater | 20 | – (auch auf der Über-Seite) |
+| Problem melden → `ProblemMeldenActivity` (Dialog `Problembericht.dialog`) | cloud | 30 | – |
 | Über diese App | commons | immer zuletzt | – |
 
 Eine Stand-Klasse braucht eine Keep-Regel im Modul (`consumer-rules.pro`), sonst entfernt R8 sie in Apps, die sie sonst nicht aufrufen; Cloud hat sie für `CloudStatus.stand`.

@@ -11,6 +11,8 @@ Gemeinsame Bibliothek der Rosenweg-Apps für die Smartphones der Siedlung Rosenw
 
 Über-Seite, Rosenweg-Abschnitt der Einstellungen und Rosenweg-Palette: [ueber-und-einstellungen.md](ueber-und-einstellungen.md).
 
+„Problem melden“ (Bericht an die Technik, kleine Logdatei `Protokoll`): [problem-melden.md](problem-melden.md).
+
 ## Anmeldeschirm (privates Handy)
 
 Auf Handys ohne Rosenweg Gerät zeigt jede Rosenweg-App mit Anmeldung den gemeinsamen Anmeldeschirm `ch.rosenweg4303.cloud.RosenwegAnmeldeSchirm`. Er sieht aus wie der Sperrbildschirm der geteilten Telefone. Man meldet sich dort auf einem von zwei Wegen an:

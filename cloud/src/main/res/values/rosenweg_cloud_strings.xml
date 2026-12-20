@@ -5,4 +5,7 @@
     <string name="rosenweg_konto_nextcloud_text">Anmeldung und Verbindung zur Rosenweg-Nextcloud</string>
     <!-- Anmeldeseite: nur sichtbar, wenn die App den Rosenweg Updater enthaelt (nicht im Play-Build) -->
     <string name="rosenweg_cloud_nach_updates_suchen">Nach Updates suchen</string>
+    <!-- 0.19.0: Baustein "Problem melden" (ProblemMeldenActivity, Problembericht) -->
+    <string name="rosenweg_problem_melden">Problem melden</string>
+    <string name="rosenweg_problem_melden_text">Bericht mit Protokoll an die Rosenweg-Technik senden</string>
 </resources>
