@@ -15,10 +15,17 @@ const val ROSENWEG_GRUNDTON = 0xFF8B1E3F.toInt()
 object Rosenweg {
     const val PRAEFIX = "ch.rosenweg4303."
 
-    /** Gehoert das Paket zur Rosenweg- oder Fossify-Familie? (".debug" wird ignoriert) */
+    /**
+     * Gehoert das Paket zur Rosenweg- oder Fossify-Familie? (".debug" wird ignoriert)
+     *
+     * Das Praefix wird am vollen Namen geprueft: bei "ch.rosenweg4303.debug" (App Rosenweg Debug)
+     * blieb nach dem Abschneiden von ".debug" nur "ch.rosenweg4303" uebrig, die App galt als fremd und
+     * zeigte die Fossify-Warnung "fake version" (21.12.2026).
+     */
     fun istUnsereApp(paket: String?): Boolean {
-        val p = paket?.removeSuffix(".debug") ?: return false
-        return p.startsWith(PRAEFIX, true) || p.startsWith("org.fossify.", true)
+        if (paket == null) return false
+        val p = paket.removeSuffix(".debug")
+        return paket.startsWith(PRAEFIX, true) || p.startsWith("org.fossify.", true)
     }
 
     /**
