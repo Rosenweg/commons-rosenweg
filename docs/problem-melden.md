@@ -35,19 +35,19 @@ Nie Tokens, Codes, Passwörter oder Inhalte loggen. Zur Sicherheit läuft jede Z
 
 ```json
 {
-  "kopf": {
-    "paket": "ch.rosenweg4303.phone", "name": "Rosenweg Telefon", "version": "1.14.0", "version_code": 114,
-    "plattform": "android", "os_version": "10", "api": 29, "geraet": "SM-A405FN",
-    "sprache": "de-CH", "zeitzone": "Europe/Zurich", "zeit": "2026-12-19T09:36:12+01:00",
-    "angemeldet": false, "quelle": "keine",
-    "netz": { "tunnel": true, "ipv4": true, "ipv6": false, "verbunden": true },
-    "anmeldung": { "weg": "browser", "gestartet_um": "2026-12-19T09:25:03+01:00", "ruecksprung": false },
-    "browser": { "paket": "com.android.chrome", "version": "159.0.7462.12" }
-  },
+  "paket": "ch.rosenweg4303.phone", "name": "Rosenweg Telefon", "version": "1.14.0", "version_code": 114,
+  "plattform": "android", "os_version": "10", "api": 29, "geraet": "SM-A405FN",
+  "sprache": "de-CH", "zeitzone": "Europe/Zurich", "zeit": "2026-12-19T09:36:12+01:00",
+  "angemeldet": false, "quelle": "keine",
+  "netz": { "tunnel": true, "ipv4": true, "ipv6": false, "verbunden": true },
+  "anmeldung": { "weg": "browser", "gestartet_um": "2026-12-19T09:25:03+01:00", "ruecksprung": false },
+  "browser": { "paket": "com.android.chrome", "version": "159.0.7462.12" },
   "beschreibung": "Anmeldung geht nicht, mit und ohne Tunnel",
   "log": "… letzte 200 KB aus app.log.1 + app.log …"
 }
 ```
+
+Flach, so wie die Haupt-API ihn prüft (website `api/lib/problemmeldung.js`). 0.19.0 schickte die Kopf-Felder verschachtelt unter `"kopf"`; der Server nimmt das seit 21.12.2026 auch an (Rosenweg Telefon 1.14.0), ab 0.19.1 kommt es flach.
 
 - `quelle`: `geraet`, `begleit_app`, `eigen`, `keine` (Rangfolge wie `RosenwegAnmeldung.quelle`).
 - `anmeldung.weg`: `browser`, `karte`, `qr`, `begleit-app`; dazu `ruecksprung_um` und `fehler`, falls vorhanden.

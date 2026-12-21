@@ -240,10 +240,14 @@ object Problembericht {
     @JvmStatic
     fun protokoll(c: Context): String = ProblemFilter.saeubern(Protokoll.ende(c, LOG_BYTES))
 
-    /** Ganzer Bericht wie gesendet. Blockierend, nicht im UI-Thread. */
+    /**
+     * Ganzer Bericht wie gesendet. Blockierend, nicht im UI-Thread. Flach, wie die Haupt-API ihn
+     * erwartet (website api/lib/problemmeldung.js): die Felder des [kopf] oben, dazu beschreibung
+     * und log. (0.19.0 schickte den Kopf verschachtelt unter "kopf"; der Server nimmt das seit
+     * 21.12.2026 auch an, damit Rosenweg Telefon 1.14.0 melden kann.)
+     */
     @JvmStatic
-    fun bericht(c: Context, beschreibung: String?): JSONObject = JSONObject()
-        .put("kopf", kopf(c))
+    fun bericht(c: Context, beschreibung: String?): JSONObject = kopf(c)
         .put("beschreibung", ProblemFilter.saeubern(beschreibung.orEmpty().trim().take(BESCHREIBUNG_MAX)))
         .put("log", protokoll(c))
 
