@@ -311,7 +311,7 @@ object Problembericht {
             "• Letzte Anmeldung: Weg, Startzeit, ob ein Rücksprung kam, Fehlertext\n" +
             "• Standardbrowser (Name, Version)\n" +
             "• Die letzten 200 KB aus dem Protokoll dieser App – ohne Tokens, Codes, Passwörter und E-Mail-Adressen\n" +
-            "• Deine Beschreibung"
+            "• Ihre Beschreibung"
 
     /**
      * Dialog "Problem melden" (Rosenweg-Stil): Textfeld (freiwillig), aufklappbar "Was wird
@@ -328,7 +328,7 @@ object Problembericht {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(24), dp(8), dp(24), dp(4))
         }
-        inhalt.addView(RosenwegStil.text(a, "Der Bericht geht an die Rosenweg-Technik. Schreib kurz, was nicht geht (freiwillig).",
+        inhalt.addView(RosenwegStil.text(a, "Der Bericht geht an die Rosenweg-Technik. Schreiben Sie kurz, was nicht geht (freiwillig).",
             sp = 14f, leise = true))
         val feld = EditText(a).apply {
             hint = "Was ist passiert?"

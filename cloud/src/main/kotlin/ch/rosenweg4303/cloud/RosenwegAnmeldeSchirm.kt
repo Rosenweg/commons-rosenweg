@@ -412,9 +412,9 @@ class RosenwegAnmeldeSchirm : Activity() {
         if (!inhalt.startsWith(KartenSitzung.QR_PRAEFIX)) {
             meldung(
                 if (inhalt.startsWith(KartenSitzung.QR_PRAEFIX_TELEFON)) {
-                    "Das ist der QR für geteilte Telefone. Wähle auf $QR_SEITE „App auf eigenem Handy“."
+                    "Das ist der QR für geteilte Telefone. Wählen Sie auf $QR_SEITE „App auf eigenem Handy“."
                 } else {
-                    "Das ist kein Rosenweg-Anmelde-QR. Öffne $QR_SEITE und wähle „App auf eigenem Handy“."
+                    "Das ist kein Rosenweg-Anmelde-QR. Öffnen Sie $QR_SEITE und wählen Sie „App auf eigenem Handy“."
                 }
             )
             return@BarcodeCallback
@@ -476,7 +476,7 @@ class RosenwegAnmeldeSchirm : Activity() {
             logo.visibility = View.GONE
             kartenHinweis.visibility = View.GONE
             nfcKnopf.visibility = View.GONE
-            hinweis.text = "Öffne $QR_SEITE\nauf einem anderen Gerät (z.B. am Computer),\nwähle „App auf eigenem Handy“\nund halte die Kamera auf den QR-Code."
+            hinweis.text = "Öffnen Sie $QR_SEITE\nauf einem anderen Gerät (z.B. am Computer),\nwählen Sie „App auf eigenem Handy“\nund halten Sie die Kamera auf den QR-Code."
             return
         }
         kameraRahmen.visibility = View.GONE
@@ -488,14 +488,14 @@ class RosenwegAnmeldeSchirm : Activity() {
                 kartenHinweis.visibility = View.GONE
                 nfcKnopf.visibility = View.GONE
                 hinweis.text = "Dieses Handy kann keine Karten lesen.\n" +
-                    (if (qr) "Melde dich unten mit dem Rosenweg-Konto oder per QR-Code an." else "Melde dich unten mit dem Rosenweg-Konto an.")
+                    (if (qr) "Melden Sie sich unten mit dem Rosenweg-Konto oder per QR-Code an." else "Melden Sie sich unten mit dem Rosenweg-Konto an.")
             }
             !n.isEnabled -> {
                 kartenHinweis.visibility = View.VISIBLE
                 kartenHinweis.text = O.NFC_AUS
                 nfcKnopf.visibility = View.VISIBLE
-                hinweis.text = "Schalte NFC ein, um dich mit der Rosenweg-Karte anzumelden,\n" +
-                    (if (qr) "oder melde dich unten mit dem Rosenweg-Konto oder per QR-Code an." else "oder melde dich unten mit dem Rosenweg-Konto an.")
+                hinweis.text = "Schalten Sie NFC ein, um sich mit der Rosenweg-Karte anzumelden,\n" +
+                    (if (qr) "oder melden Sie sich unten mit dem Rosenweg-Konto oder per QR-Code an." else "oder melden Sie sich unten mit dem Rosenweg-Konto an.")
             }
             else -> {
                 kartenHinweis.visibility = View.VISIBLE
@@ -525,7 +525,7 @@ class RosenwegAnmeldeSchirm : Activity() {
         kartenHinweis.visibility = View.VISIBLE
         kartenHinweis.text = "Einmal anmelden für alle Rosenweg-Apps"
         hinweis.visibility = View.VISIBLE
-        hinweis.text = "Die App „Rosenweg Anmeldung“ ist installiert. Melde dich dort an,\ndann ist auch $appName angemeldet."
+        hinweis.text = "Die App „Rosenweg Anmeldung“ ist installiert. Melden Sie sich dort an,\ndann ist auch $appName angemeldet."
         begleitKnopf.visibility = View.VISIBLE
         nurHierKnopf.visibility = View.VISIBLE
         problemKnopfSetzen()
@@ -537,7 +537,7 @@ class RosenwegAnmeldeSchirm : Activity() {
             BegleitApp.Art.FEHLT -> "Einmal anmelden für alle Rosenweg-Apps: „Rosenweg Anmeldung“ installieren"
             BegleitApp.Art.ZU_ALT -> "„Rosenweg Anmeldung“ ist zu alt – bitte aktualisieren, dann gilt die Anmeldung für alle Rosenweg-Apps"
             BegleitApp.Art.KEIN_RECHT -> "„Rosenweg Anmeldung“ ist installiert, aber $appName darf sie nicht fragen. Bitte $appName aktualisieren."
-            BegleitApp.Art.ENTZOGEN -> "In „Rosenweg Anmeldung“ wurde der Zugang für $appName entzogen. Du kannst dich nur in dieser App anmelden."
+            BegleitApp.Art.ENTZOGEN -> "In „Rosenweg Anmeldung“ wurde der Zugang für $appName entzogen. Sie können sich nur in dieser App anmelden."
             else -> null
         }
         val link = begleit == BegleitApp.Art.FEHLT || begleit == BegleitApp.Art.ZU_ALT
@@ -578,7 +578,7 @@ class RosenwegAnmeldeSchirm : Activity() {
         try {
             startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(BegleitApp.APPS_SEITE)))
         } catch (e: Exception) {
-            meldung("Öffne ${BegleitApp.APPS_SEITE} im Browser.")
+            meldung("Öffnen Sie ${BegleitApp.APPS_SEITE} im Browser.")
         }
     }
 
@@ -709,7 +709,7 @@ class RosenwegAnmeldeSchirm : Activity() {
                 try {
                     RosenwegAnmeldung.starten(this@RosenwegAnmeldeSchirm)
                 } catch (e: android.content.ActivityNotFoundException) {
-                    meldung("Kein Browser gefunden. Melde dich mit der Karte oder per QR-Code an.")
+                    meldung("Kein Browser gefunden. Melden Sie sich mit der Karte oder per QR-Code an.")
                 }
             }
         }
@@ -726,7 +726,7 @@ class RosenwegAnmeldeSchirm : Activity() {
             visibility = View.GONE
             setOnClickListener {
                 if (!BegleitApp.anmeldungOeffnen(this@RosenwegAnmeldeSchirm)) {
-                    meldung("„Rosenweg Anmeldung“ lässt sich nicht öffnen. Melde dich nur in dieser App an.")
+                    meldung("„Rosenweg Anmeldung“ lässt sich nicht öffnen. Melden Sie sich nur in dieser App an.")
                 }
             }
         }

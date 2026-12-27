@@ -98,7 +98,7 @@ class AbgleichProtokoll(context: Context, private val art: NextcloudDav.Art) {
             }
             val n = Notification.Builder(ctx, KANAL).setSmallIcon(android.R.drawable.stat_notify_sync_noanim)
                 .setContentTitle(titel).setContentText(e.text).setStyle(Notification.BigTextStyle().bigText(
-                    e.text + "\nDeine Fassung ist im Abgleich-Protokoll (Einstellungen) und lässt sich dort wiederherstellen."))
+                    e.text + "\nIhre Fassung ist im Abgleich-Protokoll (Einstellungen) und lässt sich dort wiederherstellen."))
                 .setAutoCancel(true).apply { if (pi != null) setContentIntent(pi) }.build()
             nm.notify(KANAL, art.ordinal, n)
         } catch (x: Exception) {

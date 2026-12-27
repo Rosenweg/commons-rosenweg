@@ -52,7 +52,7 @@ class AnmeldenActivity : Activity() {
         val inhalt = RosenwegStil.seite(this, "Rosenweg-Nextcloud")
         // Kalender, Kontakte, Dokumente erklaeren selbst, was sie mit der Nextcloud tun
         inhalt.addView(RosenwegStil.text(this, intent?.getStringExtra(EXTRA_BESCHREIBUNG)
-            ?: ("Dateien dieser App werden in deinen persönlichen Ordner der " +
+            ?: ("Dateien dieser App werden in Ihren persönlichen Ordner der " +
                 "Rosenweg-Nextcloud hochgeladen (${Hochladen.PERSOENLICH}). Auf dem " +
                 "Telefon bleibt nur, was noch nicht oben ist."), sp = 15f, leise = true, unten = 16))
         anmeldung = RosenwegStil.text(this, null, sp = 18f, unten = 4)
