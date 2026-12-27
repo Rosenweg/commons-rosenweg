@@ -41,7 +41,7 @@ object ProtokollAnsicht {
             .setNegativeButton("Entfernen") { _, _ -> p.entfernen(e.id); danach() }
             .setNeutralButton("Abbrechen", null)
         if (e.daten != null && e.href != null) {
-            b.setMessage(e.text + "\n\n„Meine Fassung“ schreibt deine verworfene Änderung in die Nextcloud (überschreibt die dortige Fassung).")
+            b.setMessage(e.text + "\n\n„Meine Fassung“ schreibt Ihre verworfene Änderung in die Nextcloud (überschreibt die dortige Fassung).")
             b.setPositiveButton("Meine Fassung") { _, _ ->
                 Thread {
                     val ok = try { wiederherstellen(e) } catch (x: Exception) { false }

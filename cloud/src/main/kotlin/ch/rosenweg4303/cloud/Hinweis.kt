@@ -32,10 +32,10 @@ object Hinweis {
         AlertDialog.Builder(activity)
             .setTitle("Rosenweg-Nextcloud")
             .setMessage(
-                "$was können automatisch in deinen persönlichen Ordner der Rosenweg-Nextcloud " +
-                    "(${Hochladen.PERSOENLICH}) hochgeladen werden. Dort siehst du sie auch am " +
+                "$was können automatisch in Ihren persönlichen Ordner der Rosenweg-Nextcloud " +
+                    "(${Hochladen.PERSOENLICH}) hochgeladen werden. Dort sehen Sie sie auch am " +
                     "Computer, und auf dem Telefon geht nichts verloren.\n\n" +
-                    "Ohne Anmeldung bleibt alles nur auf diesem Telefon. Du kannst dich später " +
+                    "Ohne Anmeldung bleibt alles nur auf diesem Telefon. Sie können sich später " +
                     "in den Einstellungen der App anmelden."
             )
             .setPositiveButton("Anmelden") { _, _ ->

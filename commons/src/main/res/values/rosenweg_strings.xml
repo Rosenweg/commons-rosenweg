@@ -18,9 +18,9 @@
     <string name="rosenweg_quelltext" translatable="false">Quelltext</string>
     <string name="rosenweg_quelltext_text" translatable="false">github.com/Rosenweg – frei unter der GPL-3.0</string>
     <string name="rosenweg_datenschutz" translatable="false">Datenschutz</string>
-    <string name="rosenweg_datenschutz_text" translatable="false">Was die App mit deinen Daten macht</string>
-    <string name="rosenweg_datenschutz_lokal" translatable="false">Diese App speichert deine Daten nur auf diesem Gerät und sendet nichts ins Internet. Sie ist eine Rosenweg-Anpassung der freien Fossify-App (GPL-3.0); der Quelltext liegt unter github.com/Rosenweg.</string>
-    <string name="rosenweg_datenschutz_cloud" translatable="false">Diese App verbindet sich nur mit den Rosenweg-Diensten (Anmeldung, Rosenweg-Nextcloud, Updates von der Telefonanlage) – nie mit Werbe- oder Analysediensten. Deine Daten bleiben auf diesem Gerät und in deinem persönlichen Bereich der Rosenweg-Nextcloud. Sie ist eine Rosenweg-Anpassung der freien Fossify-App (GPL-3.0); der Quelltext liegt unter github.com/Rosenweg.</string>
+    <string name="rosenweg_datenschutz_text" translatable="false">Was die App mit Ihren Daten macht</string>
+    <string name="rosenweg_datenschutz_lokal" translatable="false">Diese App speichert Ihre Daten nur auf diesem Gerät und sendet nichts ins Internet. Sie ist eine Rosenweg-Anpassung der freien Fossify-App (GPL-3.0); der Quelltext liegt unter github.com/Rosenweg.</string>
+    <string name="rosenweg_datenschutz_cloud" translatable="false">Diese App verbindet sich nur mit den Rosenweg-Diensten (Anmeldung, Rosenweg-Nextcloud, Updates von der Telefonanlage) – nie mit Werbe- oder Analysediensten. Ihre Daten bleiben auf diesem Gerät und in Ihrem persönlichen Bereich der Rosenweg-Nextcloud. Sie ist eine Rosenweg-Anpassung der freien Fossify-App (GPL-3.0); der Quelltext liegt unter github.com/Rosenweg.</string>
     <string name="rosenweg_lizenzen" translatable="false">Lizenzen</string>
     <string name="rosenweg_lizenzen_text" translatable="false">Verwendete freie Bibliotheken</string>
     <string name="rosenweg_hilfe" translatable="false">Häufige Fragen</string>
